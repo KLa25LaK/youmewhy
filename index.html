@@ -275,10 +275,53 @@ body.lang-zh .kline .tl,body.lang-ja .kline .tl{font-size:15px;font-weight:700;c
 .ucell.all{background:#e8f4ec}.ucell.some{background:#fff6d9}.ucell.none{background:#fde5dc}
 .ucell b{display:block}
 .undbtns{display:grid;gap:8px;margin:10px 0}
+
+/* 照著說的台詞、現在這一句：整塊 baby blue */
+.mc,.say,.say.share,.big,.callout,.pop-h,.popup.me{background:#d4f1fc;border:0;color:#145a86}
+.mc{padding:10px 14px}
+.mct,.mcl b,.say b,.say small,.say .tl,.say .ins,.big h2,.big .tag,.big .qsub,.pop-h,.pop-h h3,.pop-h .tag,.callout,
+body.lang-zh .say .tl,body.lang-ja .say .tl,body.lang-zh .mcl .tl,body.lang-ja .mcl .tl,body.lang-zh .big .qsub,body.lang-ja .big .qsub{color:#145a86}
+.mcl{border-top-color:#b7dff0}
+.say .ins{border-top-color:#b7dff0}
+/* 可以借用的句子：白底，稍深的 baby blue 框 */
+.chip,.chip.blank,.reasons,.story{background:#fff;border:2px solid #4aa8d0;color:#145a86;box-shadow:none}
+.chip .tl,.reasons .rline b,.story .rline b,.reasons b,.story b,body.lang-zh .chip .tl,body.lang-ja .chip .tl{color:#145a86}
+/* 操作說明：土耳其藍底 */
+.notice,.secret,.howto{background:#14b4c8;border:0;color:#fff;box-shadow:none}
+.notice b,.secret,.howto b{color:#fff}
+/* 選項、下一步：整顆 baby pink，深桃紅字 */
+button.opt,button.fq,.topic,.topic .tbody,button.primary{background:#ffd4e2;color:#b01050;border:0}
+button.opt small,button.opt .sub,button.opt .tl,button.opt strong,button.fq b,button.fq .tl,.acard strong,.acard small,.acard .sub,.acard .tl,.topic .tbody b,.topic .tbody small,.topic .sub,.topic .tfoot,
+body.lang-zh button.opt .sub,body.lang-ja button.opt .sub,body.lang-zh button.fq .tl,body.lang-ja button.fq .tl,body.lang-zh .topic .sub,body.lang-ja .topic .sub{color:#b01050}
+.topic .tn{background:#b01050;color:#fff}
+button.opt.active,button.fq.active,.topic.mine,.topic.top,.topic.mine .tbody,.topic.top .tbody,.topic .tfoot button{background:#ffb3cc;color:#b01050;box-shadow:none}
+button.opt.active small,button.opt.active .sub,button.opt.active .tl,button.opt.active strong,button.fq.active b,button.fq.active .tl,
+body.lang-zh button.opt.active .sub,body.lang-ja button.opt.active .sub,body.lang-zh button.fq.active .tl,body.lang-ja button.fq.active .tl{color:#b01050}
+button.primary:hover{background:#ffb3cc}
+button.guess{background:#f3e8ff;color:#4c1d95;border:2px solid #4c1d95;font-weight:700}
+button.guess:hover{background:#eadcff}
+.helpask{background:#fff6d6;border-radius:14px;padding:8px 12px 12px;margin:12px 0}
+.helpask h3{color:#8a6400;margin:8px 0}
+.helpask button{background:#fff1b8;color:#6b4e00;border:2px solid #e6c34d;text-align:left}
+.helpask button b{display:block;color:#6b4e00;font-size:16px}
+.helpask button small{display:block;color:#8a6a12}
+.helpask button.active{background:#ffe58a;border-color:#c9a227;box-shadow:none}
+.topic.done{opacity:.55}
+.look,.decide,.popup{background:transparent;border:0}
+.popup{background:#fff}
+.acard{box-shadow:none}
+.acard strong{font-size:18px}
+/* 離開這個畫面：整顆 baby yellow，深黃字 */
+button.leave,button.pop-x{background:#fff1b8;color:#8a6400;border:0}
+button.leave:hover,button.pop-x:hover{background:#ffe58a}
+/* 名字維持標籤，不跟提示的藍色混在一起 */
+.who,.whos i{background:#efeae4;color:#3c5559;border-radius:99px}
+.who.meTag{background:#e4ddd4;color:#1d3c40;box-shadow:none}
+.notyet,.notyet.done{background:#f4f1ea;border:0;color:#3c5559}
 </style>
 </head>
 <body>
-<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 60</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
+<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 71</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
 <main id="app"></main>
 <script>
 /* ===== 設定 =====
@@ -300,7 +343,7 @@ const FIREBASE_CONFIG = {
 };
 */
 const BASE = 'youmewhy';
-const VERSION = 60;
+const VERSION = 71;
 const TEST_CHOSEN = (new URLSearchParams(location.search).get('r')||'').toLowerCase().startsWith('t');   // 測試房間：先選房間才進入
 const TEACHER_PW_HASH = 'c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45';   // 教師總覽密碼的 SHA-256（不直接寫出密碼）   // 每次修改 +1
 
@@ -431,9 +474,9 @@ const SIG = {
  mean:{hz:'聽不懂意思 → 用簡單的字、手勢或圖片',he:'doesn’t understand a word → use simple words, gestures or pictures',jb:'わからない言葉がある',zh:'聽不懂某個字',en:'What does that mean?',ja:'意味がわからない → 簡単な言葉・ジェスチャー・絵で'},
  ok:{hz:'聽懂了！👍',he:'understood! 👍',jb:'わかった',zh:'我聽懂了',en:'I got it! 👍',ja:'わかった！👍'}
 };
-const PH_ZH=['選題','選擇','問理由','延伸聊天','猜答案','揭曉・分享'];
-const PH_EN=['Topic','Choose','Reasons','Chat','Guess','Reveal'];
-const PH_JA=['話題選び','選ぶ','理由を聞く','もっと話す','予想','答え合わせ'];
+const PH_ZH=['選題','選擇','問理由','延伸聊天','猜答案','揭曉・分享','台灣同學提問'];
+const PH_EN=['Topic','Choose','Reasons','Chat','Guess','Reveal','Their questions'];
+const PH_JA=['話題選び','選ぶ','理由を聞く','もっと話す','予想','答え合わせ','台湾からの質問'];
 
 /* ===== 房間 =====
    正式 Room 1–6（r1–r6）、備用 Backup 1–6（b1–b6）、測試 Test 1–6（t1–t6，對應 Room 1–6） */
@@ -488,7 +531,7 @@ function rosterKey(s){
  return JSON.stringify(present(s).map(i=>[s.seats['s'+i].d,studentName(i)]));
 }
 
-function S(r=room){const s=rooms[r]||{};const seats=s.seats||{};return{seats,live:!!s.live,q:s.q??-1,p:s.p||0,hp:s.hp??-1,hg:s.hg??-1,pk:s.pk||{},gs:s.gs||{},help:s.help||{},rt:s.rt??-1,rtok:s.rtok||'',qzOn:!!s.qzOn,qz:s.qz||{},fc:s.fc??-1,sh:s.sh||{},turn:s.turn||0,card:s.card||'',used:s.used||{},rounds:s.rounds||0,done:s.done||{},tv:s.tv||{},und:s.und||{},ex:s.ex??'',eo:s.eo??-1,ao:s.ao??-1,aqi:s.aqi??-1,asked:s.asked||{}}}
+function S(r=room){const s=rooms[r]||{};const seats=s.seats||{};return{seats,live:!!s.live,q:s.q??-1,p:s.p||0,hp:s.hp??-1,hg:s.hg??-1,pk:s.pk||{},gs:s.gs||{},help:s.help||{},rt:s.rt??-1,rtok:s.rtok||'',qzOn:!!s.qzOn,qz:s.qz||{},fc:s.fc??-1,am:s.am||'',sh:s.sh||{},turn:s.turn||0,card:s.card||'',used:s.used||{},rounds:s.rounds||0,done:s.done||{},tv:s.tv||{},und:s.und||{},ex:s.ex??'',eo:s.eo??-1,ao:s.ao??-1,aqi:s.aqi??-1,asked:s.asked||{},tq:s.tq||{},tqa:s.tqa??-1,tqd:s.tqd||{}}}
 function setPath(obj,path,val){const k=path.split('/');let o=obj;for(let i=0;i<k.length-1;i++){if(typeof o[k[i]]!=='object'||o[k[i]]===null)o[k[i]]={};o=o[k[i]]}if(val===null)delete o[k.at(-1)];else o[k.at(-1)]=val}
 function fresh(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return rooms}}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(rooms))}catch(e){}render()}
@@ -561,12 +604,12 @@ const ACT={
  kick:a=>{const[r,i]=a.split(',');const s=S(r);
    const o={};['seats','pk','gs','qz','sh','help'].forEach(k=>o[`${k}/s${i}`]=null);if(s.rt===+i)o.rt=-1;if(s.fc===+i)o.fc=-1;upd(o,r)},
  live:()=>upd({live:true}),
- start:a=>{if(role==='host'&&confirmedNames.get(room)!==rosterKey(S()))return;const q=+a,p=preset(room,q);upd({tv:null,und:null,ex:'',eo:-1,ao:-1,aqi:-1,asked:null,q,p:1,hp:p?p.pick:-1,hg:-1,pk:null,gs:null,help:null,rt:-1,rtok:'',qzOn:false,qz:null,fc:-1,sh:null,turn:0,card:'',used:null,rounds:0})},
+ start:a=>{if(role==='host'&&confirmedNames.get(room)!==rosterKey(S()))return;const q=+a,p=preset(room,q);upd({tq:null,tqa:-1,tqd:null,tv:null,und:null,ex:'',eo:-1,ao:-1,aqi:-1,asked:null,q,p:1,hp:p?p.pick:-1,hg:-1,pk:null,gs:null,help:null,rt:-1,rtok:'',qzOn:false,qz:null,fc:-1,am:'',sh:null,turn:0,card:'',used:null,rounds:0})},
  hpick:a=>upd({hp:+a}),
  hguess:a=>upd({hg:+a}),
- pick:a=>{const s=S();upd({[(s.p===1?'pk/s':'gs/s')+me]:+a})},   // 第1步選答案、第3步猜答案
- next:()=>{const s=S();upd({p:s.p+1,ao:-1,aqi:-1,eo:-1})},
- back:()=>{const s=S();if(s.p>1)upd({p:s.p-1,ao:-1,aqi:-1})},
+  pick:a=>{const s=S();upd({[(s.p===1||s.p===2||s.p===3?'pk/s':'gs/s')+me]:+a})},   // 選擇階段選答案；猜答案階段才寫入猜測
+  next:()=>{const s=S();if(s.p===1&&(s.hp<0||stillChoosing(s).length))return;let p=s.p+1;if(p===3)p=4;upd({p,ao:-1,aqi:-1,eo:-1})},
+ back:()=>{const s=S();if(s.p<=1)return;let p=s.p-1;if(p===3)p=2;upd({p,ao:-1,aqi:-1,eo:-1})},
  goto:a=>upd({p:+a,ao:-1,aqi:-1,eo:-1}),
  sig:a=>{lastCheck=a;upd({['help/s'+me]:a})},
  clearSig:()=>upd({help:null}),
@@ -725,6 +768,7 @@ function simulate(){
  personas.forEach((p,idx)=>{if(p.role!=='tw'||p.me<0||idx<2)return;const k='s'+p.me;
   const rnd=()=>order(room,s.q)[Math.floor(Math.random()*7)];
   if(s.p===1&&s.pk[k]==null)setTimeout(()=>withPersona(p,()=>{if(S().p===1&&S().pk[k]==null)ACT.pick(rnd())}),400+idx*250);
+  if(s.p===6&&s.aqi<0&&idx===2)setTimeout(()=>withPersona(p,()=>{if(S().p===6&&S().aqi<0)ACT.jq(Math.floor(Math.random()*6))}),500);
   if(s.p===4&&s.gs[k]==null)setTimeout(()=>withPersona(p,()=>{if(S().p===4&&S().gs[k]==null)ACT.pick(Math.random()<.5&&S().hp>=0?S().hp:rnd())}),400+idx*250);
  });
 }
@@ -747,7 +791,7 @@ function testView(){
 function testPick(){
  return `<div class="tpick"><div class="tag">Test rooms</div><h2>🧪 測試房間：先選一間</h2>
   <p class="muted">每一間測試房間對應同號的正式房間（答案、選項順序都一樣）。選好之後，同一個畫面會同時出現日本主持人和台灣同學的視窗。<br>請和其他老師分開使用不同的測試房間，避免互相干擾。</p>
-  <div class="tpgrid">${TEST.map(t=>{const s=S(t),pr=present(s);return `<button data-act="go" data-a="${t},test"><b>${roomName(t)}</b><span>對應 ${roomName('r'+t.slice(1))}</span><small>${!s.live?'等待開始':s.q<0?'選題中':`第${s.q+1}題·${PH_ZH[s.p]}`} · 台灣 ${pr.length} 人</small></button>`}).join('')}</div>
+  <div class="tpgrid">${TEST.map(t=>{const s=S(t),pr=present(s);return `<button data-act="go" data-a="${t},test"><b>${roomName(t)}</b><span>對應 ${roomName('r'+t.slice(1))}</span><small>${!s.live?'等待開始':s.q<0?'選題中':`第${s.q+1}題·${phaseLabel(s.p)}`} · 台灣 ${pr.length} 人</small></button>`}).join('')}</div>
   <div class="bar" style="justify-content:center;margin-top:18px">${B('⌂ 回主畫面','go','r1,home')}${B('教師總覽','go','r1,teacher')}</div></div>`;
 }
 /* --- 教師密碼 --- */
@@ -771,7 +815,8 @@ ACT.copyAll=()=>{const base=location.origin+location.pathname;
  copyText(`You, Me & Why｜岩ヶ崎高等學校 × 基隆中山高中\n\n${blk('【正式房間 Room 1–6】',MAIN)}\n\n${blk('【備用房間 Backup 1–6（正式房間出問題時才用）】',BACKUP)}`,'已複製所有房間連結（正式＋備用）')};
 const CHG={tsel:v=>ACT.tsel(v),tview:v=>ACT.tview(v),lang:v=>ACT.lang(v)};
 document.addEventListener('change',e=>{const el=e.target.closest('[data-chg]');if(el)CHG[el.dataset.chg](el.value)});
-function phaseOf(s){return !s.live?'等待開始':s.q<0?'選題中':`第${s.q+1}題·${PH_ZH[s.p]}`}
+const phaseLabel=p=>PH_ZH[p===3?2:p]||'';
+function phaseOf(s){return !s.live?'等待開始':s.q<0?'選題中':`第${s.q+1}題·${phaseLabel(s.p)}`}
 function preview(r,ro,seat){const sv=[room,role,me,lastCheck];room=r;role=ro;me=seat;lastCheck=null;let h;try{h=roomView()}finally{[room,role,me,lastCheck]=sv}return h}
 function teacher(){
  const [setName,ids]=TSETS[tSet];
@@ -1249,6 +1294,7 @@ Can you tell me more?|可以多說一點嗎？|もう少し教えてくれる？
 For example?|例如呢？|たとえば？
 Oh, I see!|喔，原來如此！|へえ、なるほど！
 For me, it’s different. ___ .|我的情況不一樣，___。|私の場合はちがって、___。
+Thank you!|謝謝！|ありがとう！
 What do you think?|你覺得呢？|どう思いますか？
 Can I ask you a question?|我可以問你一個問題嗎？|質問してもいいですか？
 In some schools in Japan, students with naturally brown hair have to submit a natural hair certificate. I think this rule is stupid.|在日本有些學校，天生頭髮是咖啡色的學生必須交「天生髮色證明書」。我覺得這條規定很蠢。|日本の一部の学校では、生まれつき髪が茶色い生徒は「地毛証明書」を出さなければなりません。このルールはばかげていると思います。
@@ -1297,14 +1343,14 @@ function roomInner(){
  if(s.q<0)return h+topicPick(s,host)+'</section>';
  const q=Q[s.q];
  h+=`<div class="tag">Topic ${s.q+1}</div><h2 class="E">${esc(q.en)}</h2><p class="muted qsub">${T(esc(q.zh),esc(q.ja))}</p></section>`;
- h+=`<section class="panel">${[null,p1,pAsk,pEx,p2,p3][s.p]?.(s,q,host)??''}</section>`;
- if(host)h+=`<div class="bar endbar">${B(T('← 上一步','← 前へ','← Back'),'back','','',s.p<=1)}${B(T('⏹ 隨時可以結束這題，選下一題','⏹ いつでもこの話題を終えて次へ','⏹ End this topic anytime'),'finish','','',false,'再按一次確認結束 / もう一度押して終了')}<small class="muted">${T('台灣同學不會知道你跳過了哪些部分。','どこを飛ばしたかは台湾のみんなには分かりません。','The Taiwanese students won’t know what you skipped.')}</small></div>`;
+ h+=`<section class="panel">${[null,p1,pAsk,pAsk,p2,p3,pTq][s.p]?.(s,q,host)??''}</section>`;
+ if(host)h+=`<div class="bar endbar">${B(T('← 上一步','← 前へ','← Back'),'back','','leave',s.p<=1)}${B(T('⏹ 隨時可以結束這題，選下一題','⏹ いつでもこの話題を終えて次へ','⏹ End this topic anytime'),'finish','','leave',false,'再按一次確認結束 / もう一度押して終了')}<small class="muted">${T('台灣同學不會知道你跳過了哪些部分。','どこを飛ばしたかは台湾のみんなには分かりません。','The Taiwanese students won’t know what you skipped.')}</small></div>`;
  return h;
 }
 /* 彈跳視窗：不用一直上下滑 */
-function POP(head,body,foot,close){return `<div class="pop-ov"><div class="pop-card"><div class="pop-h"><div>${head}</div>${B('✕',close,'','pop-x')}</div><div class="pop-b">${body}</div>${foot?`<div class="pop-f">${foot}</div>`:''}</div></div>`}
+function POP(head,body,foot,close){return `<div class="pop-ov"><div class="pop-card"><div class="pop-h"><div>${head}</div>${B('✕',close,'','pop-x leave')}</div><div class="pop-b">${body}</div>${foot?`<div class="pop-f">${foot}</div>`:''}</div></div>`}
 function NAV(list,cur,act,close,closeTxt){const i=list.indexOf(cur),pv=list[i-1],nx=list[i+1];
- return `${B(T('◀ 上一個','◀ 前へ','◀ Previous'),act,pv??'','',pv==null)}${B(closeTxt||T('關閉','閉じる','Close'),close,'','')}${B(T('下一個 ▶','次へ ▶','Next ▶'),act,nx??'','primary',nx==null)}`}
+ return `${B(T('◀ 上一個','◀ 前へ','◀ Previous'),act,pv??'','leave',pv==null)}${B(closeTxt||T('關閉','閉じる','Close'),close,'','leave')}${B(T('下一個 ▶','次へ ▶','Next ▶'),act,nx??'','primary',nx==null)}`}
 function lobby(s,host,pr,onN){
  if(host)return `<div class="lobby"><h2>${T('等台灣同學進來','台湾のみんなが入るのを待とう','Wait for the Taiwanese students to join')}</h2>
   <p class="muted">${T('所有號碼（TW1、TW2…）都出現後，按「開始」。走錯房間的人可以按 ✕ 刪除。','全員の名前（TW1, TW2…）が出たら「スタート」を押してください。間違えて入った人は ✕ で削除できます。','When everyone (TW1, TW2…) is here, press Start. Tap ✕ to remove anyone in the wrong room.')}</p>
@@ -1342,6 +1388,7 @@ function optGrid(s,act,sel,host,mark){
 }
 const label=(s,i)=>i<0||i==null?'—':opt(s.q,i).en;
 const status=(s,obj)=>present(s).map(i=>`${tw(i)} ${obj['s'+i]!=null?'<span class="ok">✓</span>':online(s,i)?'…':'<span class="muted">(off)</span>'}`).join('　');
+const stillChoosing=s=>present(s).filter(i=>s.pk['s'+i]==null);
 const choseTxt=v=>v!=null?T('✓ 已選。主持人換下一步之前都可以改。','✓ 選びました。次に進むまで変更できます。','✓ Chosen. You can change it until the host moves on.'):T('請選一個。','一つ選んでください。','Please choose one.');
 
 /* 2 追問（新）：日本同學看到大家的答案，點選項 → 彈出追問視窗 */
@@ -1774,10 +1821,10 @@ const EX=(()=>{const m={};`0|e|Which school rule do you think is good? Why?|你�
 9|d|What do you do when a younger student asks you for help?|學弟妹找你幫忙時，你會怎麼做？|後輩に助けを求められたら、どうしますか？`.split('\n').forEach(l=>{const p=l.split('|');if(p.length===5)(m[p[0]]=m[p[0]]||[]).push([p[2],p[3],p[4],p[1]])});return m})();
 function fuq(q,i){return (FU[(i>=5?'x':q)+'-'+i]||[]).filter(f=>f[3]!=='me')}
 function fume(q,i){return (FU[(i>=5?'x':q)+'-'+i]||[]).find(f=>f[3]==='me')}
-ACT.aopen=a=>upd({ao:+a,aqi:0});
-ACT.aq=a=>{const s=S(),i=+a;if(s.p===2&&s.ao>=0&&askQuestions(s,s.ao)[i])upd({aqi:i})};
+ACT.aopen=a=>upd({ao:+a,aqi:-1});
+ACT.aq=a=>{const s=S(),i=+a;if((s.p===2||s.p===3)&&s.ao>=0&&hostQuestions(s,s.ao)[i])upd({aqi:i,['asked/o'+s.ao]:true})};
 ACT.anav=a=>{const s=S();upd({['asked/o'+s.ao]:true,ao:+a,aqi:0})};
-ACT.aclose=()=>{const s=S();upd({['asked/o'+s.ao]:true,ao:-1,aqi:-1})};
+ACT.aclose=()=>upd({ao:-1,aqi:-1});
 
 function askQuestions(s,i){
  const questions=fuq(s.q,i);
@@ -1789,6 +1836,7 @@ function askQuestions(s,i){
  }
  return questions;
 }
+function hostQuestions(s,i){return askQuestions(s,i).concat(extendedQuestions(s.q,i))}
 /* 個別題目的回答開頭（句型規則配不準的題目） */
 const ANS_OV={"Do you have younger brothers or sisters?": [["Yes, I have a younger ___ .", "有，我有一個＿＿。", "はい、＿＿がいます。"], ["No, I don’t.", "沒有。", "いいえ、いません。"]], "Do you have a lucky food or a lucky item? What is it?": [["Yes. It’s ___ .", "有，是＿＿。", "はい、＿＿です。"], ["No, I don’t. But ___ .", "沒有，不過＿＿。", "いいえ。でも＿＿。"]], "Do you study better alone or with friends?": [["I study better ___ .", "我＿＿讀書比較有效。", "＿＿のほうが集中できます。"], "Because ___ ."], "Do you play alone or with friends?": [["I usually play ___ .", "我通常＿＿玩。", "普段は＿＿遊びます。"]], "Do you listen more to friends or to adults?": [["I listen more to ___ .", "我比較會聽＿＿的話。", "＿＿の話をよく聞きます。"], "Because ___ ."], "Would you like to try it someday? Why?": [["Yes, because ___ .", "想，因為＿＿。", "はい、＿＿からです。"], ["Not really. ___ .", "不太想，＿＿。", "あまり。＿＿。"]], "Which subject does that teacher teach?": [["They teach ___ .", "他教＿＿。", "＿＿の先生です。"]], "Which class is the easiest to understand?": [["___ is the easiest.", "＿＿最好懂。", "＿＿が一番わかりやすいです。"], "Because ___ ."], "Which subject gives the most homework?": [["___ gives the most homework.", "＿＿的作業最多。", "＿＿の宿題が一番多いです。"]], "Which anime do you like?": [["I like ___ .", "我喜歡＿＿。", "＿＿が好きです。"]], "Which anime would you recommend to me?": [["I recommend ___ .", "我推薦＿＿。", "＿＿がおすすめです。"], ["It’s about ___ .", "內容是＿＿。", "＿＿の話です。"]], "What series would you recommend to me?": [["I recommend ___ .", "我推薦＿＿。", "＿＿がおすすめです。"], ["It’s about ___ .", "內容是＿＿。", "＿＿の話です。"]], "Which country do you want to visit? Why?": [["I want to visit ___ .", "我想去＿＿。", "＿＿に行きたいです。"], "Because ___ ."], "Which competition or event do you remember most? How did you feel?": [["I remember ___ .", "我最記得＿＿。", "＿＿をよく覚えています。"], ["I felt ___ .", "我覺得＿＿。", "＿＿と感じました。"]], "Which app do you use most?": [["I use ___ the most.", "我最常用＿＿。", "＿＿を一番使います。"]], "Which AI do you use?": [["I use ___ .", "我用＿＿。", "＿＿を使っています。"]], "Which subject do you use AI for?": [["I use it for ___ .", "我用在＿＿。", "＿＿に使います。"]], "What kind of short videos do you watch?": [["I watch ___ videos.", "我看＿＿的影片。", "＿＿の動画を見ます。"]], "What kind of video makes you stop scrolling?": [["Videos about ___ .", "跟＿＿有關的影片。", "＿＿の動画です。"]], "If you had a barbecue last year, who did you cook with?": [["I cooked with ___ .", "我跟＿＿一起烤。", "＿＿と一緒に焼きました。"], ["I didn’t have one. ___ .", "我去年沒烤肉，＿＿。", "去年はしませんでした。＿＿。"]], "If plans change while you’re out, how do you let someone at home know?": [["I usually ___ .", "我通常會＿＿。", "普段は＿＿します。"]], "If your family asks who you’re going out with, what do you usually tell them about your plans?": [["I tell them ___ .", "我會跟他們說＿＿。", "＿＿と伝えます。"]], "If I joined you for the Moon Festival, what should I try first?": [["You should try ___ .", "你應該先試試＿＿。", "まず＿＿を試してみて。"]], "If I joined your game for the first time, what should I learn first?": [["You should learn ___ first.", "你應該先學＿＿。", "まず＿＿を覚えるといいよ。"]], "If we went to a drink shop after school, what would you order for me?": [["I’d order ___ for you.", "我會幫你點＿＿。", "＿＿を頼んであげます。"]], "In your family, who taught you the most about manners?": [["My ___ taught me.", "是我＿＿教我的。", "＿＿が教えてくれました。"]], "What job do you want in the future? Do you think AI can do it too?": [["I want to be ___ .", "我想當＿＿。", "＿＿になりたいです。"], ["I think AI can / can’t ___ .", "我覺得 AI 可以／不能＿＿。", "AIは＿＿できる／できないと思います。"]], "What game do you play now?": [["I’m playing ___ .", "我在玩＿＿。", "＿＿をしています。"]], "What game do you play these days?": [["I’m playing ___ .", "我在玩＿＿。", "＿＿をしています。"]], "What are you watching now?": [["I’m watching ___ .", "我在看＿＿。", "＿＿を見ています。"]], "What do you want to learn?": [["I want to learn ___ .", "我想學＿＿。", "＿＿を習いたいです。"]], "What job do you want to try?": [["I want to try ___ .", "我想試試＿＿。", "＿＿をやってみたいです。"]]};
 function answerStarters(question){
@@ -1813,55 +1861,47 @@ function answerStarters(question){
  return [['For me, ___ .','對我來說，＿＿。','私の場合は＿＿。'],['For example, ___ .','例如＿＿。','例えば＿＿。']];
 }
 function pAsk(s,q,host){
- const ord=order(room,s.q),who=i=>present(s).filter(k=>s.pk['s'+k]===i),ao=s.ao??-1;
+ const ord=order(room,s.q),pr=present(s),who=i=>pr.filter(k=>s.pk['s'+k]===i),ao=s.ao??-1;
+ const chosen=ord.filter(i=>who(i).length).sort((a,b)=>who(b).length-who(a).length);
  if(host){
-  let h=MC([['Thanks! Let’s hear what came to mind for each of you.','謝謝！來聽聽大家剛才想到什麼。','ありがとう！みんなが何を思い浮かべたか聞いてみよう。']])+`<div class="secret">${T('🤫 你的答案是祕密，先不要說出來！最後才讓大家猜。','🤫 あなたの答えはひみつ！まだ言わないで。最後にみんなが予想します。','🤫 Keep your answer secret for now! They will guess it at the end.')}</div>`;
-  const notAsked=present(s).filter(k=>{const v=s.pk['s'+k];return v!=null&&!s.asked['o'+v]&&ao!==v});
-  if(notAsked.length)h+=`<div class="notyet"><b>${T('👀 還沒被問到的人','👀 まだ聞いていない人','👀 Not asked yet')}</b> ${notAsked.map(k=>B(`${tw(k)} → ${L(ord.indexOf(s.pk['s'+k]))}`,'aopen',s.pk['s'+k],'mini')).join(' ')}<small>${T('點一下直接打開他選的答案','タップでその人の答えを開く','Tap to open their answer')}</small></div>`;
-  else if(present(s).length&&Object.keys(s.asked).length)h+=`<div class="notyet done">${T('✅ 每個人都問到了！可以再多聊，或進入下一步。','✅ 全員に聞けたよ！もっと話してもいいし、次へ進んでもOK。','✅ Everyone has been asked! Keep chatting or move on.')}</div>`;
-  let pop='';if(ao>=0){const o=opt(s.q,ao),ws=who(ao),names=ws.map(i=>tw(i)).join(', '),mine=s.hp===ao;
-   const questions=askQuestions(s,ao),active=questions[s.aqi]?s.aqi:0;
-   const button=(f,k)=>`<button type="button" class="fq ${active===k?'active':''}" aria-pressed="${active===k}" data-act="aq" data-a="${k}"><b class="E">${esc(f[0])}</b>${TL(esc(f[1]),esc(f[2]))}</button>`;
-   const nav=ord.filter(i=>who(i).length).sort((a,b)=>who(b).length-who(a).length).concat(ord.filter(i=>!who(i).length));
-   pop=POP(`<div class="tag">${T('正在問的答案','質問中の答え','Asking about')} · ${ws.length?names:T('沒人選','誰も選ばず','nobody')}</div><h3><span class="E">${esc(o.en)}</span>${TL(esc(o.zh),esc(o.ja))}</h3>`,`
-    ${mine?`<div class="secret">${T('🤫 這是你的答案！先不要說 Me too，等一下讓大家猜。','🤫 これはあなたの答え！まだ Me too と言わずに、あとで予想してもらおう。','🤫 This is your answer! Don’t say “Me too” yet—let them guess later.')}</div>`:''}
-    <b>${T('① 從這個話題聊起','① この話題から話そう','① Start with this topic')}</b>${button(questions[0],0)}
-    <b>${T('② 點一句，學生畫面會跟著換','② タップすると相手の画面も切り替わります','② Tap a follow-up to show it to students')}</b>${questions.slice(1).map((f,k)=>button(f,k+1)).join('')}
-    <b>${T('聽完可以這樣接','聞いたあとにこう返そう','How to respond')}</b>${chips([
-      ['I hadn’t heard that before.','我以前沒聽過這個。','それは初めて聞きました。'],
-      ['That reminds me of ___ .','這讓我想到＿＿。','それを聞いて、＿＿を思い出しました。'],
-      ['Thanks for telling us about it.','謝謝你跟我們分享。','話してくれてありがとう。']
-    ],'blank')}`,
-   NAV(nav,ao,'anav','aclose',T('問完了','聞き終わった','Done')),'aclose');}
-  const chosen=ord.filter(i=>who(i).length).sort((a,b)=>who(b).length-who(a).length),empty=ord.filter(i=>!who(i).length);
-  h+=`<p class="muted">${T('點一個答案，就會看到這個話題的問題。用「下一個 ▶」換答案。','答えをタップすると、その話題の質問が出ます。「次へ ▶」で別の答えに進めます。','Tap an answer to see a question for that topic. Use “Next ▶” to move on.')}</p>
-   <h3>${T('有人選的答案（點一下開始追問）','選ばれた答え（タップして質問）','Answers people chose (tap to ask)')}</h3>
-   <div class="grid">${chosen.map(i=>{const k=ord.indexOf(i);const o=opt(s.q,i),ws=who(i);return `<button class="opt acard ${ao===i?'active':''} ${ws.length?'':'empty'}" data-act="aopen" data-a="${i}">
-     <strong>${L(k)}. <span class="E">${esc(o.en)}</span></strong><small class="sub">${T(esc(o.zh),esc(o.ja))}</small>
-     <span class="whos">${ws.length?ws.map(x=>`<i>${tw(x)}</i>`).join(''):`<span class="muted">${T('沒人選','誰も選ばず','nobody')}</span>`}${s.hp===i?'<span class="sec">🤫</span>':''}${s.asked['o'+i]?'<span class="okm">✓</span>':''}</span></button>`}).join('')}</div>
-   ${empty.length?`<details data-k="empty" ${openDetails.has('empty')||empty.includes(ao)?'open':''}><summary>${T(`沒人選的答案（${empty.length}）`,`誰も選ばなかった答え（${empty.length}）`,`Answers nobody chose (${empty.length})`)}</summary>
-    <div class="grid">${empty.map(i=>{const o=opt(s.q,i),k=ord.indexOf(i);return `<button class="opt acard empty ${ao===i?'active':''}" data-act="aopen" data-a="${i}"><strong>${L(k)}. <span class="E">${esc(o.en)}</span></strong><small class="sub">${T(esc(o.zh),esc(o.ja))}</small>${s.hp===i?'<span class="whos"><span class="sec">🤫</span></span>':''}</button>`}).join('')}</div></details>`:''}
-   <div class="bar">${B(T('還想多聊 → 延伸聊天 ▶','もっと話したい → もっと話す ▶','Chat more ▶'),'next','','primary')}${B(T('不用了 → 直接讓大家猜我的答案 ▶','もういい → 私の答えを予想してもらう ▶','Skip → Guess my answer ▶'),'goto','4','')}</div>${pop}`;
+  let h=MC([['Thanks! Let’s look at your answers.','謝謝！我們來看看大家的答案。','ありがとう！みんなの答えを見よう。']]);
+  h+=`<div class="notice">${T('💡 點一個答案，就跳出 6 題。不想問就關掉，回到這個畫面再點別的答案。問夠了就讓大家猜你的答案。','💡 答えをタップすると6問が出る。聞かなければ閉じて、この画面に戻って別の答えをタップ。十分話したら予想してもらおう。','💡 Tap an answer and 6 questions pop up. Close it to come back, then tap another answer. When you have talked enough, let them guess your answer.')}</div>`;
+  h+=`<div class="secret">${T('🤫 你的答案先不要說出來。','🤫 あなたの答えはまだ言わないで。','🤫 Don’t say your answer yet.')}</div>`;
+  const waiting=stillChoosing(s);
+  h+=`<div class="look"><h3>${T('大家選了這些','みんなの答え','Their answers')}</h3>`;
+  h+=`<div class="grid">${chosen.map(i=>{const o=opt(s.q,i),ws=who(i),k=ord.indexOf(i);return `<button class="opt acard ${ao===i?'active':''}" data-act="aopen" data-a="${i}"><strong>${L(k)}. <span class="E">${esc(o.en)}</span></strong><small class="sub">${T(esc(o.zh),esc(o.ja))}</small><span class="whos">${ws.map(x=>`<i>${tw(x)}</i>`).join('')}<span class="muted">${T('6 題','6問','6 Qs')}</span>${s.hp===i?'<span class="sec">🤫</span>':''}${s.asked['o'+i]?'<span class="okm">✓</span>':''}</span></button>`}).join('')||`<p class="muted">${T('還沒有人選好','まだ誰も選んでいません','No answers yet')}</p>`}</div></div>`;
+  if(waiting.length)h+=`<div class="notyet"><b>${T('還有人沒選','まだ選んでいない人がいます','Still choosing')}</b> ${waiting.map(i=>tw(i)).join('、')}<small>${T('這幾位都選好之後，「讓大家猜我的答案」才會出現。','この人たちが選ぶと「予想してもらう」ボタンが出ます。','The guess button appears after these students have chosen.')}</small></div>`;
+  let pop='';
+  if(ao>=0){
+   const o=opt(s.q,ao),ws=who(ao),qs=hostQuestions(s,ao),on=s.aqi>=0&&qs[s.aqi]?s.aqi:-1,mine=s.hp===ao;
+   const buttons=qs.map((f,k)=>`<button type="button" class="fq ${on===k?'active':''}" data-act="aq" data-a="${k}"><b class="E">${k+1}. ${esc(f[0])}</b>${f[1]?TL(esc(f[1]),esc(f[2])):''}</button>`).join('');
+   pop=POP(`<div class="tag">${ws.length?ws.map(i=>tw(i)).join('、'):T('沒人選','誰も選ばず','nobody')}</div><h3><span class="E">${esc(o.en)}</span>${TL(esc(o.zh),esc(o.ja))}</h3>`,
+    `${mine?`<div class="secret">${T('🤫 這也是你的答案。先不要說 Me too。','🤫 あなたと同じ答え。まだ Me too は言わないで。','🤫 You chose this too. Don’t say “Me too” yet.')}</div>`:''}<b>${T('點一句問。對方畫面會換成那一題。','タップして質問。相手の画面がその質問になる。','Tap one. It shows on their screen.')}</b>${buttons}<b>${T('聽完可以這樣接','聞いたあとにこう返そう','How to respond')}</b>${chips([['I hadn’t heard that before.','我以前沒聽過這個。','それは初めて聞きました。'],['Thanks for telling me.','謝謝你告訴我。','教えてくれてありがとう。'],['Really? Tell me more.','真的嗎？多說一點。','本当？もっと教えて。']],'blank')}`,
+    B(T('回到選項','選択肢に戻る','Back to answers'),'aclose','','leave'),'aclose');
+  }
+  if(!waiting.length&&chosen.length)h+=`<div class="bar">${B(T('問完了 → 讓大家猜我的答案 ▶','聞き終わった → 私の答えを予想してもらう ▶','Done → Guess my answer ▶'),'goto','4','guess')}</div>`;
+  h+=pop;
   return h;
  }
- const v=s.pk['s'+me],o=v!=null?opt(s.q,v):null;
- let h=`<div class="say"><b class="E">The Japanese student will ask you questions.</b>${TL('日本同學會問大家問題，被問到就回答！','日本の生徒が質問します。聞かれたら答えよう！')}</div>
-  ${o?`<p class="muted">${T('你選的是：','あなたの答え：','You chose:')} <b><span class="E">${esc(o.en)}</span>${TL(esc(o.zh),esc(o.ja))}</b></p>`:''}`;
- if(ao<0)return h+`<h3>${T('等日本同學挑一個選項來問…','日本の生徒が選択肢を選ぶのを待とう…','Waiting for the host to pick an option…')}</h3>${checkBtns()}`;
- const ao_=opt(s.q,ao),asked=v===ao,questions=askQuestions(s,ao),cur=questions[s.aqi]||questions[0];
- h+=`<div class="popup ${asked?'me':''}"><div class="tag">${T('日本同學正在問這個選項','日本の生徒が質問中の選択肢','Now asking about')}</div><h3 style="margin:2px 0"><span class="E">${esc(ao_.en)}</span>${TL(esc(ao_.zh),esc(ao_.ja))}</h3>
-  ${asked?`<div class="callout">${T('🎤 你選的就是這個！日本同學在問你','🎤 あなたが選んだ答えです！質問されています','🎤 That’s your answer! You’re being asked')}</div>`:`<p class="muted">${T('👂 仔細聽，也可以補充一句','👂 よく聞いて、一言そえてもOK','👂 Listen, and add a line if you like')}</p>`}
-  ${cur?`<div class="say"><small>${T('日本同學的問題：','質問：','The question:')}</small><b class="E">${esc(cur[0])}</b>${cur[1]?TL(esc(cur[1]),esc(cur[2])):''}</div>`:''}
-  ${asked?`<b>${T('回答用的句子','答えるための文','Sentences to answer')}</b>${chips(answerStarters(cur[0]),'blank')}<b>${T('說完反問 🔁','聞き返そう 🔁','Ask back 🔁')}</b>${chips(['What about you?','Is it the same in Japan?'],'blank')}`
-    :chips(['Me too!','Really?','That’s interesting!','In my case, ___ .'],'blank')}
- </div>${checkBtns()}`;
- return h;
+ const mineAns=s.pk['s'+me],asked=mineAns!=null&&mineAns===ao;
+ if(mineAns==null)return `<h3>${T('請先選你的答案','先に自分の答えを選んで','Choose your answer first')}</h3>${SCROLL()}${optGrid(s,'pick',null,false)}<p>${choseTxt(null)}</p>`;
+ let h=`<div class="say"><b class="E">The Japanese student will ask about your answers.</b>${TL('日本同學會看大家的答案，再問問題。','日本の生徒がみんなの答えを見てから質問します。')}</div>`;
+ if(mineAns!=null){const mo=opt(s.q,mineAns);h+=`<p class="muted">${T('你選的是：','あなたの答え：','You chose:')} <b><span class="E">${esc(mo.en)}</span>${TL(esc(mo.zh),esc(mo.ja))}</b></p>`}
+ if(ao<0)return h+checkBtns();
+ const o=opt(s.q,ao),qs=hostQuestions(s,ao),cur=s.aqi>=0?qs[s.aqi]:null;
+ h+=`<div class="popup ${asked?'me':''}"><div class="tag">${T('正在問這個答案','この答えについて質問中','Asking about this answer')}</div><h3 style="margin:2px 0"><span class="E">${esc(o.en)}</span>${TL(esc(o.zh),esc(o.ja))}</h3>`;
+ h+=asked?`<div class="callout">${T('🎤 你選的就是這個','🎤 あなたが選んだ答えです','🎤 This is your answer')}</div>`:`<p class="muted">${T('這題在問選這個答案的同學。你可以聽，也可以補一句。','この答えを選んだ人への質問。聞いても、一言そえてもOK。','This is for the people who chose it. You can listen or add a line.')}</p>`;
+ if(!cur)h+=`<p class="muted">${T('日本同學正在選問題。','日本の生徒が質問を選んでいます。','The host is choosing a question.')}</p>`;
+ else h+=`<div class="say"><small>${T('問題：','質問：','Question:')}</small><b class="E">${esc(cur[0])}</b>${cur[1]?TL(esc(cur[1]),esc(cur[2])):''}</div>${asked?`<b>${T('可以這樣回答','こう答えられる','You can answer like this')}</b>${chips(answerStarters(cur[0]),'blank')}<b>${T('說完可以反問','聞き返そう','Then ask back')}</b>${chips(['What about you?','Is it the same in Japan?'],'blank')}`:chips(['Me too!','Really?','That’s interesting!','In my case, ___ .'],'blank')}`;
+ return h+`</div>${checkBtns()}`;
 }
-
 /* 完整理由框（台灣同學看） */
 function reasonBox(q,v){const rs=reasons(q,v);if(!rs.length)return '';
  return `<div class="reasons"><b>${T('💡 可以直接說的理由（選一句最像你的）','💡 そのまま言える理由（自分に近いものを選ぼう）','💡 Reasons you can say (pick the one closest to you)')}</b>${rs.map(r=>`<div class="rline"><b class="E">${esc(r[0])}</b>${TL(esc(r[1]),esc(r[2]))}</div>`).join('')}<small class="muted">${T('也可以說自己的理由。','自分の理由を言ってもOK。','You can also say your own reason.')}</small></div>`}
 /* 日本答案短句版（主持人看） */
+const EXPLAIN={"0": [["A natural hair certificate is a paper. It says your hair color is natural, not dyed. Your parents sign it.", "地毛證明書是一張文件，證明你的髮色是天生的，不是染的。由爸媽簽名。", "地毛証明書は、髪の色が生まれつきで、染めていないことを示す書類です。親がサインします。"]], "2": [["Chirashi sushi is sushi rice with fish, egg, and vegetables on top, served in a big bowl.", "散壽司是醋飯上面鋪著魚、蛋和蔬菜，裝在大碗裡。", "ちらし寿司は、酢飯の上に魚や卵、野菜をのせたお寿司です。"], ["On Girls’ Day, many families put out hina dolls. They are dolls of an emperor, an empress, and their court.", "女兒節時很多家庭會擺雛人偶，是天皇、皇后和宮廷人物的人偶。", "ひな祭りには、多くの家でひな人形を飾ります。"]], "5": [["When fans buy some idol CDs, they get a ticket. With the ticket, they can shake hands or take a photo with the idol.", "有些偶像的 CD 會附一張券，粉絲拿這張券就可以和偶像握手或拍照。", "アイドルのCDを買うと券がもらえて、握手や写真撮影ができます。"]]};
+function explainBox(q){const e=EXPLAIN[q];if(!e)return '';
+ return `<div class="notice"><b>${T('🇹🇼 台灣沒有這個，先用一兩句話解釋它是什麼','🇹🇼 台湾にはないので、まず一言で説明しよう','🇹🇼 Taiwan doesn’t have this—explain it first')}</b>${e.map(l=>`<div class="rline"><b class="E">${esc(l[0])}</b>${TL(esc(l[1]),esc(l[2]))}</div>`).join('')}</div>`}
 function storyBox(q){const st=ST[q];if(!st)return '';
  return `<div class="story"><b>${T('🗣 用短句一句一句說（可以照這個順序）','🗣 短い文で一つずつ話そう（この順番でOK）','🗣 Say it in short sentences, one by one')}</b>${st.map((l,i)=>`<div class="rline"><b class="E">${i+1}. ${esc(l[0])}</b>${TL(esc(l[1]),esc(l[2]))}</div>`).join('')}</div>`}
 /* 4 聽懂了嗎：聽懂／部分聽懂／還不懂（不點名重述） */
@@ -2166,7 +2206,7 @@ function pEx(s,q,host){
     ${m?`<div class="say share"><small>${T('🙋 也說說你自己的','🙋 自分の話もしよう','🙋 Share yours too')}</small><b class="E">${esc(m[0])}</b>${TL(esc(m[1]),esc(m[2]))}<small class="ins">${T('說完可以接：What about you?','言ったあと：What about you?','Then ask: What about you?')}</small></div>`:''}
     <b>${T('邊聽邊回應','聞きながらリアクション','React while listening')}</b>${chips(['Really?','That’s interesting!','I see.','That’s surprising!','Oh really? Tell me more!'],'blank')}`,
     NAV(chosen,eo,'eopen','eclose'),'eclose');}
-  return `${MC([['Thank you! Can I ask you some more questions?','謝謝！我可以再問你們一些問題嗎？','ありがとう！もう少し質問してもいい？']])}
+  return `${MC([['Thank you! Can I ask you some more questions?','謝謝！我可以再問你們一些問題嗎？','ありがとう！もう少し質問してもいい？']])}<div class="notice">${T('💡 不用把所有問題問完，挑你有興趣的問就好。隨時可以按下面的「讓大家猜我的答案」，進入分享你自己答案的環節。','💡 全部の質問をしなくてOK。興味のあるものだけ聞こう。いつでも下の「私の答えを予想してもらう」を押して、自分の答えを話すパートに進めます。','💡 You don’t need to ask every question—just ask the ones you’re interested in. You can move on to sharing your own answer at any time with the “Guess my answer” button below.')}</div>
   <p class="muted">${T(`台灣同學選的每個答案都有 3 題，一共 ${n} 題。點一個答案 → 跳出視窗 → 點一題問。想聊多久都可以。`,`台湾のみんなが選んだ答えごとに3問、全部で${n}問。答えをタップ → 窓が出る → 質問をタップ。`,`3 questions for each answer they chose — ${n} in all. Tap an answer, then tap a question.`)}</p>
   <div class="grid">${cards}</div>
   <div class="decide"><div>${SAY('OK! Now, can you guess my answer?','聊夠了就說這句','話し終わったらこう言おう','When you are done, say this',['好！現在你們可以猜猜我的答案嗎？','よし！じゃあ、私の答えを予想してみて！'])}</div>
@@ -2181,13 +2221,99 @@ function pEx(s,q,host){
    :`<p class="muted">${T('日本同學會再問你們問題。你也可以主動問他：','日本の生徒がまた質問します。あなたから聞いてもOK：','The Japanese student will ask more. You can also ask:')}</p>${chips(['What about you?','Is it the same in Japan?','Can I ask you a question?'],'blank')}`}
   ${checkBtns()}`;
 }
+/* 7 台灣同學提問：台灣同學從 3 題中選一題，主持人依序點名、回答 */
+const TQ={"0": [["Have you or your friends ever had to show a natural hair certificate?", "你或你的朋友有交過地毛證明書嗎？", "あなたや友達は地毛証明書を出したことがありますか？", [["Yes, my friend ___ .", "有，我朋友＿＿。", "はい、友達が＿＿。"], ["No, but ___ .", "沒有，不過＿＿。", "いいえ、でも＿＿。"]]], ["How do teachers check students’ hair at your school?", "你們學校老師怎麼檢查學生的頭髮？", "あなたの学校では、先生はどうやって髪をチェックしますか？", [["Teachers ___ .", "老師會＿＿。", "先生は＿＿。"]]], ["What do you and your friends do with your hair on the first day of summer vacation?", "放暑假第一天，你和朋友會怎麼弄頭髮？", "夏休みの初日、友達と髪をどうしますか？", [["We ___ .", "我們會＿＿。", "私たちは＿＿。"]]]], "1": [["What do you say when your father asks again?", "你爸爸又問的時候，你怎麼回答？", "お父さんがまた聞いてきたら、何と答えますか？", [["I say, “___ .”", "我會說：「＿＿。」", "「＿＿」と言います。"]]], ["Does your mother ask you about exams too?", "你媽媽也會問考試的事嗎？", "お母さんも試験のことを聞きますか？", [["Yes. She ___ .", "會，她＿＿。", "はい。母は＿＿。"], ["No. She ___ .", "不會，她＿＿。", "いいえ。母は＿＿。"]]], ["When is your next exam?", "你下次考試是什麼時候？", "次の試験はいつですか？", [["It’s in ___ .", "在＿＿。", "＿＿です。"]]]], "2": [["What does chirashi sushi taste like?", "散壽司吃起來是什麼味道？", "ちらし寿司はどんな味ですか？", [["It tastes ___ .", "吃起來＿＿。", "＿＿味です。"]]], ["Does your family put out hina dolls? What do they look like?", "你家會擺女兒節人偶嗎？長什麼樣子？", "家でひな人形を飾りますか？どんな人形ですか？", [["Yes. They are ___ .", "會，它們＿＿。", "はい。＿＿です。"], ["No, we don’t.", "不會。", "いいえ、飾りません。"]]], ["Do boys in Japan have a special day too?", "日本的男生也有自己的節日嗎？", "日本では男の子の日もありますか？", [["Yes. It’s on ___ .", "有，是在＿＿。", "はい。＿＿です。"]]]], "3": [["What is your blood type? Do you think it matches your personality?", "你是什麼血型？你覺得跟你的個性像嗎？", "あなたの血液型は何ですか？性格に合っていると思いますか？", [["I’m type ___ . I think ___ .", "我是＿＿型，我覺得＿＿。", "私は＿＿型で、＿＿と思います。"]]], ["What are type B people like, according to Japanese people?", "日本人覺得 B 型的人是什麼樣子？", "日本では、B型の人はどんな人だと言われていますか？", [["People say type B people are ___ .", "大家說 B 型的人＿＿。", "B型の人は＿＿と言われます。"]]], ["Has anyone ever asked your blood type when you first met?", "有人第一次見面就問你血型嗎？", "初めて会った人に血液型を聞かれたことはありますか？", [["Yes. ___ .", "有。＿＿。", "はい。＿＿。"], ["No. ___ .", "沒有。＿＿。", "いいえ。＿＿。"]]]], "5": [["How many copies of the same CD have you bought?", "同一張 CD 你買過幾張？", "同じCDを何枚買いましたか？", [["I bought ___ copies.", "我買了＿＿張。", "＿＿枚買いました。"]]], ["What did you say to the idol when you shook hands?", "跟偶像握手時，你說了什麼？", "アイドルと握手したとき、何と言いましたか？", [["I said, “___ .”", "我說：「＿＿。」", "「＿＿」と言いました。"]]], ["Where do you keep all those CDs?", "那些 CD 你都放在哪裡？", "そのCDはどこに置いていますか？", [["I keep them ___ .", "我放在＿＿。", "＿＿に置いています。"]]]], "6": [["Do you have classes in every vacation?", "你們每個假期都要上課嗎？", "毎回の長期休みに授業がありますか？", [["Yes, ___ .", "對，＿＿。", "はい、＿＿。"], ["Not every vacation. ___ .", "不是每個假期，＿＿。", "毎回ではありません。＿＿。"]]], ["What do you do in vacation classes?", "放假上課都在做什麼？", "休み中の授業では何をしますか？", [["We study ___ .", "我們上＿＿。", "＿＿を勉強します。"]]], ["Do any of your friends have a part-time job?", "你有朋友在打工嗎？", "アルバイトをしている友達はいますか？", [["Yes. My friend ___ .", "有，我朋友＿＿。", "はい。友達が＿＿。"], ["No. ___ .", "沒有。＿＿。", "いいえ。＿＿。"]]]], "7": [["What’s the most popular thing in Japan right now?", "日本現在最流行什麼？", "今、日本で一番流行っているものは何ですか？", [["Right now, ___ is popular.", "現在很流行＿＿。", "今は＿＿が人気です。"]]], ["Which Japanese trend do you think Taiwanese students would like?", "你覺得哪個日本流行的東西，台灣學生也會喜歡？", "台湾の生徒も好きそうな日本の流行は何ですか？", [["I think you would like ___ .", "我覺得你們會喜歡＿＿。", "＿＿が好きだと思います。"]]], ["Have you ever bought something because you saw it on social media?", "你有因為在社群上看到而買東西過嗎？", "SNSで見て何かを買ったことはありますか？", [["Yes. I bought ___ .", "有，我買過＿＿。", "はい。＿＿を買いました。"], ["No. ___ .", "沒有。＿＿。", "いいえ。＿＿。"]]]], "8": [["What do you use your school iPad for?", "你用學校的 iPad 做什麼？", "学校のiPadを何に使いますか？", [["I use it for ___ .", "我用它來＿＿。", "＿＿に使います。"]]], ["How is using AI on your phone different from on your school iPad?", "你用手機和學校 iPad 用 AI 有什麼不一樣？", "スマホと学校のiPadで、AIの使い方はどう違いますか？", [["On my phone, I ___ . On my iPad, I ___ .", "用手機時我＿＿，用 iPad 時我＿＿。", "スマホでは＿＿、iPadでは＿＿。"]]], ["Can you use your school iPad at home?", "你可以把學校的 iPad 帶回家用嗎？", "学校のiPadを家で使えますか？", [["Yes. ___ .", "可以。＿＿。", "はい。＿＿。"], ["No. ___ .", "不行。＿＿。", "いいえ。＿＿。"]]]], "9": [["Why do you think your parents don’t say anything?", "你覺得爸媽為什麼都不說？", "どうして親は何も言わないと思いますか？", [["Maybe because ___ .", "可能是因為＿＿。", "たぶん＿＿からです。"]]], ["Does your brother listen to you?", "你弟弟會聽你的嗎？", "弟はあなたの言うことを聞きますか？", [["Sometimes. ___ .", "有時候，＿＿。", "ときどき。＿＿。"], ["Not really. ___ .", "不太會，＿＿。", "あまり聞きません。＿＿。"]]], ["What chopstick manners are rude in Japan?", "在日本，拿筷子有哪些不禮貌的做法？", "日本では、どんな箸の使い方が失礼ですか？", [["In Japan, it is rude to ___ .", "在日本，＿＿是不禮貌的。", "日本では＿＿は失礼です。"]]]]}, TQ_GEN=[["Do your friends in Japan think the same way?", "你在日本的朋友也這樣想嗎？", "日本の友達も同じように思っていますか？", [["Yes. ___ .", "是的。＿＿。", "はい。＿＿。"], ["Not all of them. ___ .", "不是每個人都這樣，＿＿。", "みんなではありません。＿＿。"]]], ["What part of this might surprise people in Taiwan?", "這件事有哪一點可能會讓台灣人驚訝？", "このことで、台湾の人が驚きそうなところはどこですか？", [["People in Taiwan might be surprised that ___ .", "台灣人可能會驚訝＿＿。", "台湾の人は＿＿に驚くかもしれません。"]]], ["Can you tell us a short story about it?", "可以說一個跟這有關的小故事嗎？", "それについて短いエピソードを教えてくれますか？", [["One time, ___ .", "有一次，＿＿。", "前に＿＿。"]]]];
+function tqQ(en,zh,ja,starts){return [en,zh,ja,starts]}
+const TQ_MORE={
+"0":[
+ tqQ("Do you like this hair rule?","你喜歡這個頭髮規定嗎？","この髪のルールは好きですか？",[["Yes, because ___ .","喜歡，因為＿＿。","はい、＿＿からです。"],["No, because ___ .","不喜歡，因為＿＿。","いいえ、＿＿からです。"]]),
+ tqQ("What do you do with your hair on weekends?","你週末怎麼弄頭髮？","週末は髪をどうしていますか？",[["On weekends, I ___ .","週末我會＿＿。","週末は＿＿します。"]]),
+ tqQ("If you could change one hair rule, what would you change?","如果可以改一條頭髮規定，你會改什麼？","髪のルールを一つ変えられるなら、何を変えますか？",[["I would change ___ .","我會改＿＿。","＿＿を変えます。"]])
+],
+"1":[
+ tqQ("How do you feel when your father asks again?","爸爸又問的時候，你感覺怎樣？","お父さんがまた聞くと、どんな気持ちですか？",[["I feel ___ .","我覺得＿＿。","＿＿な気持ちです。"]]),
+ tqQ("Do you tell your parents your real score?","你會跟爸媽說真正的分數嗎？","本当の点数を親に言いますか？",[["Yes. I say ___ .","會，我會說＿＿。","はい。＿＿と言います。"],["Not always. ___ .","不一定，＿＿。","いつもではありません。＿＿。"]]),
+ tqQ("What do you wish your parents would say after an exam?","你希望考完試爸媽跟你說什麼？","テストのあと、親に何と言ってほしいですか？",[["I want them to say ___ .","我希望他們說＿＿。","＿＿と言ってほしいです。"]])
+],
+"2":[
+ tqQ("Do you eat chirashi sushi every year?","你每年都吃散壽司嗎？","毎年ちらし寿司を食べますか？",[["Yes. ___ .","會，＿＿。","はい。＿＿。"],["Not every year. ___ .","不是每年，＿＿。","毎年ではありません。＿＿。"]]),
+ tqQ("Who makes the food on that day?","那天是誰做菜？","その日の料理は誰が作りますか？",[["My ___ makes it.","是我＿＿做的。","＿＿が作ります。"]]),
+ tqQ("What is your favorite food on that day?","那天你最喜歡吃什麼？","その日の食べ物で一番好きなものは何ですか？",[["I like ___ .","我喜歡＿＿。","＿＿が好きです。"]])
+],
+"3":[
+ tqQ("Do you believe blood type matches personality?","你相信血型跟個性有關嗎？","血液型は性格と関係があると思いますか？",[["I think ___ .","我覺得＿＿。","＿＿と思います。"]]),
+ tqQ("When did you learn your blood type?","你什麼時候知道自己的血型？","血液型を知ったのはいつですか？",[["I learned it when ___ .","我在＿＿的時候知道的。","＿＿のときに知りました。"]]),
+ tqQ("Do your friends talk about blood type too?","你的朋友也會聊血型嗎？","友達も血液型の話をしますか？",[["Yes. They say ___ .","會，他們說＿＿。","はい。＿＿と言います。"],["Not really. ___ .","不太會，＿＿。","あまり。＿＿。"]])
+],
+"5":[
+ tqQ("Who is your favorite idol?","你最喜歡的偶像是誰？","一番好きなアイドルは誰ですか？",[["My favorite is ___ .","我最喜歡＿＿。","一番好きなのは＿＿です。"]]),
+ tqQ("How did you start liking them?","你是怎麼開始喜歡他們的？","どうやって好きになりましたか？",[["I started because ___ .","因為＿＿開始喜歡的。","＿＿がきっかけです。"]]),
+ tqQ("Do you want to see them live?","你想去看他們的現場表演嗎？","ライブを見に行きたいですか？",[["Yes, because ___ .","想，因為＿＿。","はい、＿＿からです。"],["Not really. ___ .","不太想，＿＿。","あまり。＿＿。"]])
+],
+"6":[
+ tqQ("What job would you like to try?","你想試什麼工作？","どんな仕事をしてみたいですか？",[["I want to try ___ .","我想試＿＿。","＿＿をしてみたいです。"]]),
+ tqQ("What would you do with the money?","賺到的錢你會怎麼用？","稼いだお金で何をしますか？",[["I would ___ .","我會＿＿。","＿＿します。"]]),
+ tqQ("Do your friends have part-time jobs?","你的朋友有在打工嗎？","友達はアルバイトをしていますか？",[["Yes. My friend ___ .","有，我朋友＿＿。","はい。友達は＿＿。"],["No. ___ .","沒有，＿＿。","いいえ。＿＿。"]])
+],
+"7":[
+ tqQ("Which app do you open first?","你會先打開哪個 App？","最初に開くアプリは何ですか？",[["I open ___ first.","我先開＿＿。","最初に＿＿を開きます。"]]),
+ tqQ("Who do you follow?","你追蹤誰？","誰をフォローしていますか？",[["I follow ___ .","我追蹤＿＿。","＿＿をフォローしています。"]]),
+ tqQ("How long do you use your phone before bed?","睡前你會用手機多久？","寝る前にどのくらいスマホを使いますか？",[["About ___ minutes.","大概＿＿分鐘。","だいたい＿＿分です。"]])
+],
+"8":[
+ tqQ("What do you ask AI most often?","你最常問 AI 什麼？","AIに一番よく聞くことは何ですか？",[["I usually ask about ___ .","我通常問＿＿。","よく＿＿について聞きます。"]]),
+ tqQ("Do you say thank you to AI?","你會跟 AI 說謝謝嗎？","AIに「ありがとう」と言いますか？",[["Yes. ___ .","會，＿＿。","はい。＿＿。"],["No. ___ .","不會，＿＿。","いいえ。＿＿。"]]),
+ tqQ("Can you use AI for homework?","你可以用 AI 寫功課嗎？","宿題にAIを使ってもいいですか？",[["Yes, for ___ .","可以，用來＿＿。","はい、＿＿に使います。"],["No. ___ .","不行，＿＿。","いいえ。＿＿。"]])
+],
+"9":[
+ tqQ("How old is your brother?","你弟弟幾歲？","弟は何歳ですか？",[["He is ___ .","他＿＿歲。","＿＿歳です。"]]),
+ tqQ("What else do you teach him?","你還教他什麼？","ほかに何を教えていますか？",[["I also teach him ___ .","我還教他＿＿。","＿＿も教えています。"]]),
+ tqQ("Are you strict with him?","你對他嚴格嗎？","弟に厳しいですか？",[["A little. ___ .","有一點，＿＿。","少し。＿＿。"],["No. ___ .","不嚴格，＿＿。","いいえ。＿＿。"]])
+]
+};
+Object.entries(TQ_MORE).forEach(([k,qs])=>TQ[k].push(...qs));
+TQ["4"]=[
+ tqQ("What kind of teacher do you like?","你喜歡怎樣的老師？","どんな先生が好きですか？",[["I like teachers who ___ .","我喜歡會＿＿的老師。","＿＿してくれる先生が好きです。"]]),
+ tqQ("Who is your favorite teacher?","你最喜歡哪位老師？","一番好きな先生は誰ですか？",[["My favorite teacher is ___ .","我最喜歡的老師是＿＿。","一番好きな先生は＿＿です。"]]),
+ tqQ("Is your homeroom teacher strict?","你的班導嚴格嗎？","担任の先生は厳しいですか？",[["Yes. ___ .","嚴格，＿＿。","はい。＿＿。"],["No. ___ .","不嚴格，＿＿。","いいえ。＿＿。"]]),
+ tqQ("What does a good teacher do in class?","好的老師上課會做什麼？","いい先生は授業で何をしますか？",[["A good teacher ___ .","好的老師會＿＿。","いい先生は＿＿します。"]]),
+ tqQ("Do you talk to teachers after class?","你下課後會找老師說話嗎？","授業のあと、先生と話しますか？",[["Sometimes. ___ .","有時候，＿＿。","ときどき。＿＿。"],["Not really. ___ .","不太會，＿＿。","あまり。＿＿。"]]),
+ tqQ("What do you want teachers to understand?","你希望老師了解你什麼？","先生にわかってほしいことは何ですか？",[["I want them to know ___ .","我希望他們知道＿＿。","＿＿を知ってほしいです。"]])
+];
+TQ_GEN.push(
+ tqQ("Can you tell me more about it?","可以再說多一點嗎？","もう少し教えてくれますか？",[["Well, ___ .","嗯，＿＿。","えーと、＿＿。"]]),
+ tqQ("Is this common for students in Japan?","日本學生這樣很常見嗎？","日本の生徒にはよくあることですか？",[["Yes. Many students ___ .","很常見，很多學生＿＿。","はい。多くの生徒が＿＿。"],["Not really. ___ .","不太常見，＿＿。","あまり。＿＿。"]]),
+ tqQ("How do you feel about it?","你對這件事有什麼感覺？","それについてどう感じていますか？",[["I feel ___ .","我覺得＿＿。","＿＿と感じます。"]])
+);
+function tqList(s){const p=preset(room,s.q);if(TQ[s.q]&&(!p||p.pick===s.hp))return TQ[s.q];return TQ_GEN}
+ACT.jq=a=>{const i=+a;if(tqList(S())[i])upd({aqi:i})};
+function pTq(s,q,host){
+ const list=tqList(s),ans=opt(s.q,s.hp),cur=list[s.aqi];
+ const buttons=list.map((f,i)=>`<button type="button" class="fq ${s.aqi===i?'active':''}" data-act="jq" data-a="${i}"><b class="E">${i+1}. ${esc(f[0])}</b>${TL(esc(f[1]),esc(f[2]))}</button>`).join('');
+ if(host){
+  return `${MC([['Do you have any questions for me?','你們有問題想問我嗎？','私に質問はありますか？'],['You can choose one of these questions.','可以從這 6 題裡選一題問我。','この6問から一つ選んで聞いてね。']])}
+  <div class="notice">${T('💡 這 6 題是給他們問你的，好讓你多說一點。點一題就能看到怎麼回答。沒有更多問題就可以換下一題。','💡 この6問はあなたへの質問です。たくさん話せるようにしてあります。タップすると答え方が出ます。もう質問がなければ次の話題へ。','💡 These 6 questions help them ask you, so you can keep talking. Tap one to see how to answer. When there are no more questions, go to the next topic.')}</div>
+  <h3>${T('他們可以問的 6 題','聞ける6問','6 questions they can ask')}</h3>${buttons}
+  ${cur?`<div class="popup"><div class="say"><small>${T('他們會問：','質問：','They will ask:')}</small><b class="E">${esc(cur[0])}</b>${TL(esc(cur[1]),esc(cur[2]))}</div>
+   <b>${T('可以這樣回答','こう答えられる','You can answer like this')}</b>${chips((cur[3]||[]).concat(['Hmm, let me think.']),'blank')}
+   <b>${T('可以用的關鍵字','使えるキーワード','Useful words')}</b>${chips(ans.w)}
+   <b>${T('說完可以反問','話したあと聞き返そう','Then ask back')}</b>${chips(['What about you?','Is it the same in Taiwan?'],'blank')}</div>`:''}
+  ${helpPanel(s)}
+  <div class="decide"><div>${SAY('Thank you for your questions! Shall we choose the next topic?','沒有更多問題就說這句','もう質問がなければこう言おう','When the questions are done, say this',['謝謝你們的問題！我們來選下一題好嗎？','質問ありがとう！次の話題を選ぼうか？'])}</div>${B(T('沒有更多問題了 → 下一題 ▶','もう質問はない → 次の話題 ▶','No more questions → Next topic ▶'),'finish','','primary')}</div>`;
+ }
+ let h=`<div class="say"><b class="E">Now you can ask the Japanese student.</b>${TL('換你們問日本同學。下面 6 題，點一題就大聲問。','今度は日本の生徒に質問しよう。下の6問から一つ選んで、声に出して聞こう。')}</div>`;
+ if(cur)h+=`<div class="callout">${T('🎤 現在問這一題，大聲念出來','🎤 今はこの質問。声に出して聞こう','🎤 Ask this one out loud')}</div><div class="say"><b class="E">${esc(cur[0])}</b>${TL(esc(cur[1]),esc(cur[2]))}</div><b>${T('聽完可以這樣接','聞いたあと','After you listen')}</b>${chips(['Really?','That’s interesting!','In Taiwan, ___ .','Thank you!'],'blank')}`;
+ else h+=`<p class="muted">${T('點一題，大家的畫面都會換成那一題。','一問タップすると、みんなの画面がその質問になる。','Tap a question. It shows on everyone’s screen.')}</p>`;
+ return h+buttons+checkBtns();
+}
+
 /* 1 選擇 */
 function p1(s,q,host){
  if(host)return `${MC([['Please choose your answer on your screen.','請在螢幕上選你的答案。','画面で自分の答えを選んでね。'],['There is no right or wrong answer.','沒有對錯喔。','正解はないよ。']])}
   <p class="muted">${T('你的答案只要在這裡選一次（台灣同學看不到）。等一下他們會猜你的答案。','あなたの答えはここで一回選ぶだけ（台湾の人には見えません）。あとでみんなが予想します。','Choose your answer here once (they can’t see it). Later they will guess it.')}</p>
   ${preset(room,s.q)?`<div class="notice">${T('已經選好你事先寫的答案，可以更改。','事前に書いた答えが選ばれています。変えてもOK。','Your prepared answer is already selected. You can change it.')}</div>`:''}
   ${optGrid(s,'hpick',s.hp,true)}<h3>${T('作答狀況','回答状況','Answer status')}</h3><p>${status(s,s.pk)}</p>
-  ${B(T('大家都選好了 → 問問大家為什麼 ▶','みんな選んだ → 理由を聞く ▶','Everyone chose → Ask why ▶'),'next','','primary',s.hp<0)}`;
+  ${B(T('大家都選好了 → 看看他們的答案 ▶','みんな選んだ → 答えを見る ▶','Everyone chose → See their answers ▶'),'next','','primary',s.hp<0||!present(s).length||stillChoosing(s).length>0)}`;
  const v=s.pk['s'+me];
  return `<h3>${T('選出「你自己」的答案','「自分の」答えを選ぼう','Choose YOUR own answer')}</h3>${SCROLL()}${optGrid(s,'pick',v,false)}
   <p>${choseTxt(v)}</p>`;
@@ -2196,7 +2322,7 @@ function p1(s,q,host){
 function p2(s,q,host){
  if(host)return `${MC([['Can you guess my answer? Please choose one on your screen.','你們可以猜猜我的答案嗎？請在螢幕上選一個。','私の答えを予想してみて！画面で一つ選んでね。']])}
   <p class="muted">${T('你不用再選。等大家猜完就揭曉。','あなたは選ばなくてOK。みんなが予想したら答え合わせ。','You don’t choose here. Reveal when everyone has guessed.')}</p>
-  <h3>${T('猜測狀況','予想状況','Guess status')}</h3><p>${status(s,s.gs)}</p>${B(T('大家都猜了 → 揭曉我的答案 ▶','みんな予想した → 答え合わせ ▶','Everyone guessed → Reveal ▶'),'next','','primary')}`;
+  <h3>${T('猜測狀況','予想状況','Guess status')}</h3><p>${status(s,s.gs)}</p>${B(T('揭曉我的答案 ▶','答えを発表する ▶','Reveal my answer ▶'),'next','','primary')}`;
  const v=s.gs['s'+me];
  return `<h3>${T('猜猜看：日本同學選了哪一個？','予想しよう：日本の生徒はどれを選んだ？','Guess: which one did the Japanese student choose?')}</h3>${SCROLL()}${optGrid(s,'pick',v,false)}
   <p>${v!=null?T('✓ 已猜。','✓ 予想しました。','✓ Guessed.'):T('請選一個。','一つ選んでください。','Please choose one.')}</p>`;
@@ -2208,13 +2334,13 @@ function p3(s,q,host){
  let h=`<div class="big"><div class="tag">🇯🇵 ${T('日本同學的答案','日本の生徒の答え','Answer')}</div><h2 class="E">${esc(ans.en)}</h2><p class="muted qsub">${T(esc(ans.zh),esc(ans.ja))}</p></div>`;
  if(host){
   const p=preset(room,s.q);
-  h+=`${MC([['My answer is…','我的答案是……','私の答えは…']])}<h3>${T('① 分享你的想法','① 自分の考えを話そう','① Share your thoughts')}</h3>${MC([['I want to tell you why I chose it.','我想說說我為什麼這樣選。','どうしてそれを選んだか話すね。']])}${storyBox(s.q)}${B(T('📝 卡住了？打開小抄（關鍵字・句子開頭）','📝 困ったら：メモ（キーワード・文の始め方）','📝 Stuck? Open notes'),'cheat','','')}
+  h+=`${MC([['My answer is…','我的答案是……','私の答えは…']])}<h3>${T('① 分享你的想法','① 自分の考えを話そう','① Share your thoughts')}</h3>${MC([['I want to tell you why I chose it.','我想說說我為什麼這樣選。','どうしてそれを選んだか話すね。']])}${p&&p.pick===s.hp?explainBox(s.q)+storyBox(s.q):''}${B(T('📝 卡住了？打開小抄（關鍵字・句子開頭）','📝 困ったら：メモ（キーワード・文の始め方）','📝 Stuck? Open notes'),'cheat','','')}
    ${cheatOpen?POP(`<h3>${T('📝 小抄','📝 メモ','📝 Notes')}</h3>`,`${p?`<b>${T('你的筆記','あなたのメモ','Your notes')}</b>${chips(p.notes.split(';'))}`:''}<b>${T('可以用的關鍵字','使えるキーワード','Useful keywords')}</b>${chips(ans.w)}
    <b>${T('句子開頭','文の始め方','Sentence starters')}</b>${chips([s.hp>=5?'My answer is ___ .':[`I chose “${ans.en}”.`,`我選了「${ans.zh}」。`,`「${ans.ja}」を選びました。`],'In Japan, ___ .','For example, ___ .','I think ___ because ___ .'],'blank')}
    ${p?`<b>${T('你寫的句子','自分が書いた文','Your written sentence')}</b><p><span class="E">${esc(p.line)}</span>${tl(p.line)}</p>`:''}`,'','cheat'):''}
    <h3>${T('② 說完可以問問大家','② 話したあと、みんなに聞いてみよう','② After sharing, ask them')}</h3>${chips(['What do you think?','Is it the same in Taiwan?','Do you have a story like this?'],'blank')}
    <h3>${T('台灣同學的訊號（有人聽不懂時會出現）','台湾のみんなからのサイン（わからない時に出ます）','Signals (appear when someone doesn’t understand)')}</h3>${helpPanel(s)}
-   <div class="decide"><div>${SAY('Thank you for listening! Shall we choose the next topic?','聊完就說這句','話し終わったらこう言おう','When you are done, say this',['謝謝大家聽我說！我們來選下一題好嗎？','聞いてくれてありがとう！次の話題を選ぼうか？'])}</div>${B(T('這題結束，選下一題 ▶','この話題おわり、次を選ぶ ▶','Done → Next topic ▶'),'finish','','primary')}</div>`;
+   <div class="decide"><div>${SAY('Thank you for listening! Do you have any questions for me?','說完就說這句','話し終わったらこう言おう','When you are done, say this',['謝謝大家聽我說！你們有問題想問我嗎？','聞いてくれてありがとう！私に質問はありますか？'])}</div><div class="bar">${B(T('讓他們問我 6 題 ▶','6問、質問してもらう ▶','Let them ask me 6 questions ▶'),'next','','primary')}${B(T('直接結束這題','この話題を終える','End this topic'),'finish','','leave')}</div></div>`;
   return h;
  }
  const g=s.gs['s'+me];
@@ -2229,8 +2355,9 @@ function helpPanel(s){
  return e.map(([k,v])=>`<div class="signal"><b>${tw(+k.slice(1))}：<span class="E">${esc(SIG[v].en)}</span></b>${tl(SIG[v].en)}<small class="ins">${T(SIG[v].hz,SIG[v].ja,SIG[v].he)}</small></div>`).join('')+B(T('清除訊號','サインを消す','Clear signals'),'clearSig');
 }
 function checkBtns(){
- return `<div class="bar">${Object.entries(SIG).map(([k,v])=>B(T(v.zh,v.jb,v.en),'sig',k,lastCheck===k?'active':'')).join('')}</div>
- ${lastCheck?`<div class="say"><small>${T('請大聲說：','声に出して言おう：','Say it out loud:')}</small><b class="E">${esc(SIG[lastCheck].en)}</b>${tl(SIG[lastCheck].en)}</div>`:''}`;
+ const on=S().help['s'+me];
+ const buttons=Object.entries(SIG).map(([k,v])=>`<button type="button" class="${on===k?'active':''}" data-act="sig" data-a="${k}"><b>${esc(v.en)}</b><small>${T(v.zh,v.ja)}</small></button>`).join('');
+ return `<div class="helpask"><h3>${T('如果你聽不懂的話，可以說下面這些','わからないときは、下の文を言ってみよう','If you don’t understand, you can say one of these')}</h3><div class="grid">${buttons}</div></div>`;
 }
 /* 4 聽懂了嗎 */
 function p4(s,q,host){
