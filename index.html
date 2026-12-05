@@ -289,14 +289,16 @@ body.lang-zh .say .tl,body.lang-ja .say .tl,body.lang-zh .mcl .tl,body.lang-ja .
 /* 操作說明：土耳其藍底 */
 .notice,.secret,.howto{background:#14b4c8;border:0;color:#fff;box-shadow:none}
 .notice b,.secret,.howto b{color:#fff}
-/* 選項、下一步：整顆 baby pink，深桃紅字 */
-button.opt,button.fq,.topic,.topic .tbody,button.primary{background:#ffd4e2;color:#b01050;border:0}
+/* 下一步：整顆 baby pink，深桃紅字。選項沒選是白底紅框，選了是深紅底白字 */
+button.primary,.topic,.topic .tbody{background:#ffd4e2;color:#b01050;border:0}
+button.opt,button.fq{background:#fff;color:#9d1248;border:2px solid #f3a0bb}
 button.opt small,button.opt .sub,button.opt .tl,button.opt strong,button.fq b,button.fq .tl,.acard strong,.acard small,.acard .sub,.acard .tl,.topic .tbody b,.topic .tbody small,.topic .sub,.topic .tfoot,
-body.lang-zh button.opt .sub,body.lang-ja button.opt .sub,body.lang-zh button.fq .tl,body.lang-ja button.fq .tl,body.lang-zh .topic .sub,body.lang-ja .topic .sub{color:#b01050}
+body.lang-zh button.opt .sub,body.lang-ja button.opt .sub,body.lang-zh button.fq .tl,body.lang-ja button.fq .tl,body.lang-zh .topic .sub,body.lang-ja .topic .sub{color:#9d1248}
 .topic .tn{background:#b01050;color:#fff}
-button.opt.active,button.fq.active,.topic.mine,.topic.top,.topic.mine .tbody,.topic.top .tbody,.topic .tfoot button{background:#ffb3cc;color:#b01050;box-shadow:none}
-button.opt.active small,button.opt.active .sub,button.opt.active .tl,button.opt.active strong,button.fq.active b,button.fq.active .tl,
-body.lang-zh button.opt.active .sub,body.lang-ja button.opt.active .sub,body.lang-zh button.fq.active .tl,body.lang-ja button.fq.active .tl{color:#b01050}
+.topic.mine,.topic.top,.topic.mine .tbody,.topic.top .tbody,.topic .tfoot button{background:#ffb3cc;color:#b01050;box-shadow:none}
+button.opt.active,button.fq.active{background:#9d1248;color:#fff;border-color:#9d1248;box-shadow:none}
+button.opt.active small,button.opt.active .sub,button.opt.active .tl,button.opt.active strong,button.fq.active,button.fq.active b,button.fq.active .tl,
+body.lang-zh button.opt.active .sub,body.lang-ja button.opt.active .sub,body.lang-zh button.fq.active .tl,body.lang-ja button.fq.active .tl{color:#fff}
 button.primary:hover{background:#ffb3cc}
 button.guess{background:#f3e8ff;color:#4c1d95;border:2px solid #4c1d95;font-weight:700}
 button.guess:hover{background:#eadcff}
@@ -321,7 +323,7 @@ button.leave:hover,button.pop-x:hover{background:#ffe58a}
 </style>
 </head>
 <body>
-<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 71</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
+<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 82</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
 <main id="app"></main>
 <script>
 /* ===== 設定 =====
@@ -343,96 +345,131 @@ const FIREBASE_CONFIG = {
 };
 */
 const BASE = 'youmewhy';
-const VERSION = 71;
+const VERSION = 82;
 const TEST_CHOSEN = (new URLSearchParams(location.search).get('r')||'').toLowerCase().startsWith('t');   // 測試房間：先選房間才進入
 const TEACHER_PW_HASH = 'c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45';   // 教師總覽密碼的 SHA-256（不直接寫出密碼）   // 每次修改 +1
 
 /* ===== 題庫 =====
    選項格式：英文|中文|日文|關鍵字（用 ; 分隔）|日本同學可以追問選這個選項的人的問題
    jt = 日本同學問台灣的追問卡；tj = 台灣同學問日本的追問卡 */
-const EXTRA = [
- 'Something else|其他答案|その他|something else;let me explain;for example|Oh, what is it? Tell me more!',
- 'Nothing / No experience|沒有／沒經驗|特にない・経験なし|never;not yet;maybe someday|Why not? Would you like to try it someday?'
-];
 const Q = [
-{en:'Tell me about one stupid rule in your country, school, or family.',zh:'說說你的國家、學校或家裡一條很不合理的規定。',ja:'国・学校・家族にある、おかしなルールを一つ教えてください。',
- o:['Hair color or hairstyle rules|髮色或髮型規定|髪色・髪型のルール|natural hair;dye;certificate;short hair|What hair rules does your school have?',
-    'School uniform rules|制服規定|制服のルール|skirt length;jacket;every day;winter|What is your school uniform like?',
-    'Phone rules|手機規定|スマホのルール|turn off;teacher takes it;during class|When can you use your phone at school?',
-    'Part-time job rules|打工規定|アルバイトのルール|not allowed;only in vacation;permission|Can students have part-time jobs in Taiwan?',
-    'Curfew / going-out rules|門禁或外出規定|門限・外出のルール|come home by ___;parents worry;late|What time do you have to go home?'],
+{en:"Which rule do you think is unreasonable?",zh:"你覺得哪一條規定不合理？",ja:"どんなルールがおかしいと思う？",
+ o:[
+   {"en":"Limits on when I can use my phone","zh":"限制我何時可以用手機","ja":"スマホを使える時間の制限","host":[["When do you most want to use your phone at school?","在學校哪個時候，你最希望可以拿出手機？","学校でいつ一番スマホを使いたい？"],["If you could use one phone feature during breaks, which would you keep?","如果下課只能用手機的一個功能，你會留哪個？","休み時間にスマホの機能を一つだけ使えるなら、何を選ぶ？"],["What would you miss most if you couldn't use your phone all day?","如果一整天都不能用手機，你最想念的是哪件事？","一日中スマホが使えなかったら、何が一番恋しい？"]],"guest":[["If your phone is almost dead before school, do you bring a charger or use it less?","上學前知道手機只剩一點電，你會帶充電器，還是乾脆少用？","登校前に充電が残り少なかったら、充電器を持っていく？ それともあまり使わない？"],["If something funny happened in class and you couldn't film it, how would you tell someone who missed it?","教室裡如果有一幕很好笑，但不能拿手機拍，你會怎麼跟沒看到的人講？","教室で面白いことがあって撮れなかったら、見ていない人にどう話す？"],["When would you put your phone away even if you could use it?","有沒有一個時候，就算可以用手機，你也會自己收起來？","使ってもいいのに、自分からスマホをしまうのはどんなとき？"]]},
+   {"en":"Having to show my phone or share my password","zh":"要求我交出手機內容或密碼","ja":"スマホの中身やパスワードを見せる決まり","host":[["How would you want your family to ask who you're chatting with?","家人想知道你在跟誰聊天，你希望他怎麼問？","誰と話しているか家族に聞かれるなら、どう聞いてほしい？"],["Does having friends' messages in the chat make you less willing to show it?","聊天裡也有朋友的訊息，這會讓你更不想給別人看嗎？","友達のメッセージもあると、余計に見せたくなくなる？"],["Would you show your screen time if that's all your family wanted to know?","如果家人只想知道你今天用了多久，你願意給他看使用時間嗎？","家族が使用時間だけ知りたいなら、見せてもいい？"]],"guest":[["If someone peeks at your phone, do you tell them to stop or turn the screen away?","有人在旁邊偷瞄你的手機，你會直接請他別看，還是先把螢幕轉開？","横からスマホをのぞかれたら、見ないでと言う？ 画面をそらす？"],["If you met someone creepy online, would you tell a friend or family first?","上網真的遇到怪人，你會先跟朋友講，還是跟家人講？","ネットで変な人に会ったら、先に友達に話す？ 家族に話す？"],["If family wants to see one photo, would you send it or hold the phone and show it?","如果家人想看你手機裡的一張照片，你會直接傳給他，還是自己拿著手機給他看？","家族が写真を一枚見たいと言ったら、送る？ 自分でスマホを持って見せる？"]]},
+   {"en":"Rules about clothes or appearance","zh":"限制穿著或外表","ja":"服装や見た目の制限","host":[["If you could add one personal touch to your uniform, what would it be?","如果穿制服時可以加一樣自己的東西，你會加什麼？","制服に自分らしいものを一つ足せるなら、何を足す？"],["Is there a look you'd like to try, but only on a day off at first?","有沒有哪種造型你很想試，但只敢先在放假時試？","試したいけど、まずは休みの日にしかできなさそうな髪型や服装はある？"],["On a free-dress day, would you plan matching styles with friends?","如果全班有一天可以自由穿搭，你會想跟朋友約好穿同一個風格嗎？","私服で登校できる日があったら、友達と服の系統をそろえたい？"]],"guest":[["Is not having to pick clothes in the morning a good thing about uniforms?","早上不用想要穿什麼，你覺得這是制服的優點嗎？","朝に服を選ばなくていいのは、制服のいいところだと思う？"],["Would you meet friends outside school in uniform or change first?","穿制服去見校外的朋友時，你會直接去，還是想先換衣服？","学校外の友達と会うとき、制服のまま行く？ 着替えてから行く？"],["When would you actually like to dress the same as your class?","有沒有哪個場合，你反而會想跟全班穿一樣？","逆にクラスのみんなと同じ服を着たいのはどんなとき？"]]},
+   {"en":"Rules about the school day or activities","zh":"限制學校作息或校內活動","ja":"学校の時間や活動の制限","host":[["Which would you extend by ten minutes: lunch, a break, or midday rest?","如果午餐、下課、午休只有一個能多十分鐘，你會選哪個？","昼ご飯、休み時間、昼の休憩を十分延ばせるなら、どれを選ぶ？"],["What school rule would make a visitor say, “Even that isn't allowed?”","你們學校哪一條規定，會讓第一次來的人想問「這也不行喔？」","初めて来た人が「それもダメなの？」と思いそうな校則は？"],["What feels normal at home but makes you check the teacher first in class?","有沒有一件在家很自然的事，你到了教室就會先看一下老師？","家では普通だけど、教室では先生の様子を見てからやることはある？"]],"guest":[["What do you usually plan to do with classmates during breaks?","你下課最常跟同學約好要做什麼？","休み時間、クラスメートと何をする約束をよくする？"],["When lunch break is short, would you rather cut your meal or your nap short?","中午時間不夠時，你比較捨不得少吃一口，還是少睡一下？","昼の時間が足りないとき、ご飯と昼寝のどっちを削りたくない？"],["If we swapped classes for a day, what school habit would take you time to get used to?","如果我們交換到對方班上一天，有哪個校園習慣你覺得自己最需要適應？","一日クラスを交換したら、どんな学校の習慣に慣れるのが大変そう？"]]},
+   {"en":"Rules about routines, going out, or life at home","zh":"限制家裡作息、外出或生活習慣","ja":"家での生活や外出の決まり","host":[["What would you most like to tell your family you can decide for yourself?","在家有哪件事，你最想跟家人說「這個我可以自己決定」？","家で「これは自分で決めたい」と一番言いたいのは何？"],["Which house rule would you change for weekends?","如果週末只能改一條家規，你會挑哪條？","週末だけ家の決まりを一つ変えられるなら、何を変える？"],["Is there a house rule you didn't mind as a kid but care about now?","有沒有一條家規，你小時候沒什麼感覺，現在卻很在意？","子どもの頃は気にならなかったけど、今は気になる家の決まりはある？"]],"guest":[["When you're doing your own thing at home, do you like your door open or closed?","你在家做自己的事時，喜歡房門開著還是關著？","家で自分のことをするとき、部屋のドアは開けておく？ 閉める？"],["If friends want you to stay out late, would you ask family first or check the time with friends?","如果朋友週末想約你晚點回家，你會先問家人，還是先問朋友確切時間？","週末に友達と遅くまで遊ぶなら、先に家族に聞く？ 友達に時間を確認する？"],["What family habit would you keep if you lived on your own?","如果以後自己住，有沒有哪個家裡的習慣你還是會留著？","一人暮らしをしても続けたい家の習慣はある？"]]},
+   {"en":"Rules in public places or society","zh":"公共場所或社會上的規定","ja":"公共の場所や社会のルール","host":[["Which rule are you thinking of?","你想到的是哪一條規定？","どんなルールを思い浮かべた？"],["What surprised you most when you first heard about it?","你第一次看到或聽到時，最意外的是哪一點？","そのルールを初めて知ったとき、何が一番意外だった？"],["If you could change one small part of the rule, what would you change?","如果能改一小部分，你會從哪裡改？","そのルールを少し変えられるなら、どこを変える？"]],"guest":[["Have you done something normally in one place and found it wasn't allowed elsewhere?","有沒有一件事，你在一個地方做得很自然，換個地方才發現不行？","ある場所では普通にできたのに、別の場所ではダメだったことはある？"],["Is there a rule you follow but still like to complain about?","有沒有一條你自己會遵守，但還是很想吐槽的規定？","守っているけど、ついツッコミたくなるルールはある？"],["Have you seen a sign that was funny just because of how it was worded?","你有沒有看過一張禁止標示，光看寫法就覺得好笑？","書き方だけで笑っちゃうような禁止の看板を見たことある？"]]}
+ ],
  jt:['Which school rule do you want to change?','What happens if you break a school rule?','Do you think school rules are necessary?'],
  tj:['Are there rules about makeup at your school?','Can you use your phone at school?','Which rule do Japanese students hate most?']},
-{en:'What questions do your parents often ask you?',zh:'你爸媽常常問你什麼問題？',ja:'親によく聞かれる質問は何ですか？',
- o:['When is your exam? How was it?|何時考試？考得怎樣？|試験はいつ？どうだった？|exam;score;again and again|What do you say when they ask about exams?',
-    'Did you study?|你讀書了嗎？|勉強した？|homework;every night;not yet|Do you study at home every day?',
-    'Have you eaten?|吃飯了沒？|ご飯食べた？|dinner;hungry;they care|Is “Have you eaten?” like “Hello” in Taiwan?',
-    'When will you come home?|你什麼時候回家？|いつ帰るの？|after school;late;text message|What time do you usually come home?',
-    'Who are you going out with?|你跟誰出去？|誰と出かけるの？|friends;where;worried|Do your parents want to know your friends?'],
+{en:"What do your parents usually ask you about?",zh:"爸媽常問你哪方面的事？",ja:"親にはどんなことをよく聞かれる？",
+ o:[
+   {"en":"How school is going","zh":"我在學校過得怎麼樣","ja":"学校での様子","host":[["What's something funny from class worth telling at home?","你們班最近有什麼好笑的事，值得回家講？","最近クラスで、家で話したくなるような面白いことはあった？"],["What's your class into lately? Are you into it too?","你們班最近在迷什麼？你也有跟著玩嗎？","最近クラスで何が流行ってる？ 自分もやってる？"],["If I spent a day in your class, what part would you want me to join?","如果我去你們班待一天，哪個時段你最想讓我跟你一起過？","一日クラスに遊びに行けるなら、どの時間を一緒に過ごしたい？"]],"guest":[["What did you have for lunch today? Anything you liked?","你們今天午餐吃什麼？有你喜歡的嗎？","今日のお昼は何だった？ 好きなものはあった？"],["What would make you message home right away from school?","你在學校有什麼事會立刻傳訊息回家，等不到放學再說？","学校で何があったら、放課後を待たずに家に連絡する？"],["Has your class cracked up at something your family didn't find funny?","有沒有一件全班笑翻的事，你講給家人聽，他們卻完全沒笑？","クラス中が大笑いしたのに、家で話しても全然ウケなかったことはある？"]]},
+   {"en":"Studying, homework, or extra classes","zh":"我有沒有讀書、寫功課或補習","ja":"勉強や宿題、塾のこと","host":[["When family asks if you've started studying, do you say “I already am” or “In a minute”?","家人問「你開始讀了嗎」，你最常回「在讀了」還是「等一下」？","家族に「勉強始めた？」と聞かれたら、「もうやってる」と「あとで」、どっちが多い？"],["What homework do you finish first without being reminded?","有沒有哪一種作業，你不用人催就會想先做完？","言われなくても先に終わらせたくなる宿題はある？"],["When you look up homework on your phone, can family tell you're studying?","如果你用手機查功課，家人看得出你是在做功課嗎？","スマホで宿題を調べているとき、家族は勉強中だと分かる？"]],"guest":[["When you message friends while studying, do you stick to homework or get sidetracked?","你讀書時跟朋友互傳訊息，是真的在問功課，還是很容易聊到別的？","勉強中に友達と連絡するとき、宿題の話だけ？ すぐ別の話になる？"],["When is the worst time to hear “Is your homework done?”","你最不想在哪個時候被問「功課做完了嗎」？","「宿題終わった？」と一番聞かれたくないのはどんなとき？"],["If all your homework were done tonight, what would you do with the extra time?","如果今晚全都做完了，你最想拿多出來的時間做什麼？","今夜の宿題が全部終わっていたら、空いた時間に何をしたい？"]]},
+   {"en":"When my tests are and how they went","zh":"我什麼時候考試、考得怎麼樣","ja":"テストの日程や出来","host":[["After a hard test, what do you first say when your parents ask how it went?","考完一科很難的，爸媽問「考得怎樣」，你第一句會回什麼？","難しいテストのあと、親に「どうだった？」と聞かれたら、最初に何て答える？"],["Have you thought you bombed a test and then scored better than expected?","你有沒有考完覺得完蛋了，拿到考卷卻比想像中好？","絶対ダメだと思ったテストが、返ってきたら意外とよかったことはある？"],["Where do you want to relax after your last test?","考完最後一科，你最想去哪裡放鬆？","最後のテストが終わったら、どこで息抜きしたい？"]],"guest":[["Which subject makes you want to compare answers right after the test?","有哪一科你考完最想立刻找同學對答案？","テスト直後に友達と答え合わせしたくなる教科は？"],["Would you rather family ask “What did you get?” or “Was it hard?”","家人如果只問一句，你比較想聽「幾分」還是「難不難」？","家族に一言だけ聞かれるなら、「何点？」と「難しかった？」のどっちがいい？"],["Have you remembered a test answer right after leaving the room?","有沒有一題你在考場想不出來，出了教室卻突然想到答案？","試験中は思いつかなかった答えが、教室を出た瞬間に浮かんだことはある？"]]},
+   {"en":"My plans after school or when I go out","zh":"我放學或出門後的行程","ja":"放課後や外出の予定","host":[["What do your parents usually ask just before you go out with friends?","跟朋友出門前，爸媽最常叫住你問哪一句？","友達と出かける直前、親に一番よく聞かれることは？"],["Where do you and your friends usually meet up?","你跟朋友約出門，最常把哪裡當集合點？","友達と出かけるとき、どこに集合することが多い？"],["What makes you stay with friends longer after school?","放學本來要回家，什麼最容易讓你跟朋友多留一下？","放課後すぐ帰るつもりでも、友達とつい寄り道するのはどんなとき？"]],"guest":[["Do you have a friend whose “Almost there” always means more waiting?","你有沒有一個朋友說「快到了」，你就知道還要再等？","「もうすぐ着く」と言われても、まだ待つなと思う友達はいる？"],["If I visited, where would you take me that you actually go to?","如果我去找你玩，你會帶我去哪個你平常真的會去的地方？","遊びに行ったら、普段よく行くどこに案内してくれる？"],["Do you plan outings in advance or decide when you meet?","你跟朋友出去喜歡事先排好，還是見面再決定？","友達と遊ぶとき、先に予定を決める？ 会ってから決める？"]]},
+   {"en":"Whether I've eaten, gotten up, or gone to bed","zh":"我有沒有吃飯、起床或睡覺","ja":"食事や起きる時間、寝る時間","host":[["Which do you hear more: “Have you eaten?” or “Why are you still up?”","「吃飯了嗎」和「怎麼還沒睡」，哪一句在你家比較常聽到？","「ご飯食べた？」と「まだ寝てないの？」、家でよく聞くのはどっち？"],["If you come home hungry, what would you ask family to save for you?","放學回家很餓，如果可以請家人留一樣東西給你，你會留什麼？","放課後お腹が空いて帰るなら、家族に何を取っておいてほしい？"],["What are you usually doing when someone tells you it's bedtime?","你最容易因為做什麼事，被提醒該睡了？","「もう寝なさい」と言われるとき、何をしていることが多い？"]],"guest":[["How late do you sleep on days off if nobody wakes you?","假日沒人叫你起床，你通常會睡到幾點？","休みの日、起こされなかったら何時まで寝る？"],["When you say “I'll go to bed soon,” how much longer is “soon”?","「我等一下就睡」從你嘴裡說出來，大概還要等多久？","「もうすぐ寝る」と言ったら、実際あとどれくらい？"],["At home, does “Are you full?” sometimes mean “Want more?”","你家有人問「吃飽了嗎」，其實是在問你要不要再吃一點嗎？","家で「お腹いっぱい？」って、実は「もう少し食べる？」という意味のことはある？"]]},
+   {"en":"Who does the chores and whether they're done","zh":"家事要誰做、做了沒","ja":"家事の担当や進み具合","host":[["When someone asks who'll do the dishes, do you answer or wait for someone else?","有人問「今天誰洗碗」，你會先接話，還是看看誰先回答？","「今日誰がお皿洗う？」と聞かれたら、自分から答える？ 誰かが答えるのを待つ？"],["What chore do you do without a reminder?","有哪件家事你已經做到不用人提醒？","言われなくてもやる家事は何？"],["Which chore would you trade with someone at home?","如果能跟家人交換一件家事，你想把哪件換掉？","家族と家事を一つ交換できるなら、何を代わってもらいたい？"]],"guest":[["While doing chores, do you play music, watch videos, or just get it done?","做家事的時候，你會放歌、看影片，還是想趕快做完？","家事をするときは音楽をかける？ 動画を見る？ それともさっさと終わらせる？"],["Have you finished a chore and then realized you didn't need to do it?","你有沒有做過一件家事，做完才發現白忙一場？","家事を終えてから「やらなくてよかったじゃん」と気づいたことはある？"],["If you could get one machine to do chores, what would you want it to do?","如果家裡只能買一台機器幫忙，你最希望它替你做什麼？","家事を助ける機械を一台買えるなら、何をやってほしい？"]]},
+   {"en":"Things I can recommend","zh":"我有什麼可以推薦的","ja":"自分のおすすめ","host":[["What would you recommend if your parents asked what's good to watch?","如果爸媽問最近有什麼好看的，你會推哪一部？","親に最近面白い作品を聞かれたら、何をすすめる？"],["What show do you love that your family would turn off halfway through?","有沒有一部你很喜歡，但你知道家人看到一半就會想關掉？","自分は大好きだけど、家族は途中で消しそうな作品はある？"],["Have you recommended something your family got even more into than you?","你有沒有推薦過一樣東西，結果家人比你還迷？","おすすめしたものに、家族のほうがハマったことはある？"]],"guest":[["What are you better at picking than your family, so they ask you?","有什麼東西你比家人還會挑，所以他們常來問你？","家族より選ぶのが得意で、よく相談されるものはある？"],["Has family recommended something you didn't expect to like but ended up loving?","家人有沒有推薦過一樣你本來沒興趣、試了卻很喜歡的東西？","家族にすすめられて、興味がなかったのに試したら好きになったものはある？"],["When recommending a show, do you play a clip or avoid spoilers?","你推薦一部劇時，會先放一小段給人看，還是怕對方被劇透？","ドラマをすすめるとき、短い場面を見せる？ ネタバレが気になって見せない？"]]},
+   {"en":"What I would choose in an important family decision","zh":"家裡有重要事情時，我自己想怎麼選","ja":"家で大事なことを決めるときの自分の希望","host":[["What decision about you would you want family to ask you about first?","有哪件跟你有關的事，你會希望家人先問你想怎麼選？","自分に関わることで、家族にまず希望を聞いてほしいことは何？"],["What would you plan if you chose your family's weekend schedule?","如果全家週末的行程讓你決定，你會安排什麼？","家族みんなの週末の予定を決められるなら、何をする？"],["Have you suggested an option your family hadn't thought of that everyone ended up liking?","你有沒有挑過一個家人沒想到的選項，大家最後也覺得可以？","家族が思いつかなかった案を出して、みんながいいと思ったことはある？"]],"guest":[["Which would you most want to decide yourself: classes, clubs, or days off?","像選課、選社團或安排假日，你比較想自己決定哪一樣？","授業や部活、休みの予定なら、どれを一番自分で決めたい？"],["If you want both options, do you ask someone or sleep on it?","遇到兩個都想要的選項，你會找人幫你想，還是先放一晚？","どっちもいいと思ったら、誰かに相談する？ 一晩考える？"],["What are you happy to let your family decide for you?","有沒有一件事你平常不想選，家人幫你決定你反而覺得輕鬆？","自分で選ぶより、家族に決めてもらうほうが楽なことはある？"]]}
+ ],
  jt:['Which question do you hear every day?','How do you usually answer your parents?','What question do you want your parents to ask you?'],
  tj:['What do Japanese parents say when you get a bad score?','Do you talk with your parents at dinner?','Do your parents check your phone?']},
-{en:'Can you tell me about an event or custom in your culture where people eat or make food?',zh:'介紹一個會吃或做某種食物的節日或習俗。',ja:'食べ物を食べたり作ったりする行事や習慣を教えてください。',
- o:['A festival for children’s growth|慶祝孩子成長的節日|子どもの成長を祝う行事|Girls’ Day;sushi;growth;happiness|Is there a festival for children in Taiwan?',
-    'New Year|過年|お正月|family;special food;red envelope|What do you eat at New Year?',
-    'Moon Festival / family reunion|中秋節／團圓|中秋節・家族の集まり|moon;BBQ;mooncake;family|What do people do at the Moon Festival?',
-    'Remembering ancestors|祭祖|先祖をしのぶ行事|ancestors;offer food;pray|How do people remember their ancestors?',
-    'Food for good luck|祈求好運的食物|縁起のいい食べ物|lucky;wish;exam;long noodles|Do you eat any food for good luck before exams?'],
+{en:"What do you eat or do on holidays or at get-togethers?",zh:"你們過節或聚會時，會特別吃什麼、做什麼？",ja:"行事や集まりで、どんなものを食べたり、どんなことをしたりする？",
+ o:[
+   {"en":"Food we share at New Year","zh":"過年時一起吃的飯或點心","ja":"お正月に一緒に食べる料理やおやつ","host":[["Which New Year's dish do you reach for first?","過年那一桌，你最想先夾哪一道？","お正月の食卓で真っ先に取る料理は？"],["Do you help prepare any New Year's food?","準備年菜時，有沒有一件事是你會幫忙做的？","お正月の料理の準備で手伝うことはある？"],["Has a plain-looking New Year's dish surprised you by tasting great?","你有沒有吃過一道年菜，看起來普通，吃了才發現很好吃？","見た目は普通なのに、食べたらおいしかったお正月の料理はある？"]],"guest":[["Do you have New Year's leftovers? Which dish would you happily eat again?","你家過年會不會煮到隔天還在吃？哪一道再吃一次你也沒差？","お正月の料理が翌日まで残ることはある？ また食べても飽きない料理は？"],["Is there a dish you didn't like as a kid but enjoy now?","有沒有一道你小時候不愛吃，現在反而喜歡？","子どもの頃は苦手だったけど、今は好きな料理はある？"],["Do you wait in the living room or peek into the kitchen before the meal?","年菜還沒上桌時，你會待在客廳等，還是跑去廚房看？","料理が並ぶ前は、リビングで待つ？ 台所をのぞきに行く？"]]},
+   {"en":"Special food for a festival","zh":"某個節日會特別準備的食物","ja":"行事のために用意する特別な食べ物","host":[["Which festival and food are you thinking of?","你想到哪個節日的哪一樣食物？","どの行事の、どんな食べ物を思い浮かべた？"],["Have you made this food? Did any step surprise you?","你有自己做過這種節日食物嗎？有哪一步出乎意料？","自分で作ったことはある？ 意外だった工程はあった？"],["Did it taste the way you expected from how it looked?","第一次吃到時，它跟你從外表猜的味道一樣嗎？","初めて食べたとき、見た目から想像した味と同じだった？"]],"guest":[["Where have you eaten it: at home, at school, or elsewhere?","你在哪裡吃過它？在家、學校，還是別的地方？","どこで食べたことがある？ 家、学校、それとも別の場所？"],["If I tried it for the first time, would you tell me about its taste or texture first?","如果我要第一次吃，你會先提醒我注意它的味道，還是它的口感？","初めて食べるなら、味と食感のどっちを先に教えてくれる？"],["Would you buy it outside the festival season?","平常沒過節，但剛好看到有人賣，你還會想買來吃嗎？","行事の日じゃなくても、売っていたら買って食べたい？"]]},
+   {"en":"Food we cook together or share","zh":"大家聚在一起做或一起分著吃的料理","ja":"みんなで作ったり分け合ったりする料理","host":[["Which job do you like when everyone cooks or grills together?","大家一起煮或烤時，你比較喜歡負責哪一部分？","みんなで料理やバーベキューをするとき、何を担当するのが好き？"],["What do you want to eat as soon as it's cooked?","有哪樣東西一熟，你就想趁熱先吃？","できたら、熱いうちにすぐ食べたいものは？"],["If your class did this, who would you want on your team?","如果要在班上辦一次，你最想約哪種人跟你一組？","クラスでやるなら、どんな人と同じ班になりたい？"]],"guest":[["Have you burned your food when cooking together?","你有沒有一起煮或烤東西，結果手上的那份焦掉了？","みんなで作っていて、自分の分を焦がしたことはある？"],["What ingredient did you want to try after seeing a friend eat it?","有哪種食材你本來不想吃，看朋友吃了才想試？","友達が食べるのを見て試したくなった食材はある？"],["When everyone cooks and talks, do you watch the pot or get caught up chatting?","大家邊煮邊聊時，你是比較會顧鍋子的，還是會聊到忘記看火的？","料理しながら話すとき、鍋を見る？ 話に夢中になって火を忘れる？"]]},
+   {"en":"Food at a year-end meal","zh":"年末聚餐吃的食物","ja":"年末の食事会で食べるもの","host":[["Which dish makes you reach for your chopsticks right away?","年末聚餐哪道菜一上桌，你就想伸筷子？","年末の食事会で、出てきたらすぐ箸が伸びる料理は？"],["Who would you most like to sit next to at the meal?","聚餐時，你最想坐誰旁邊？","食事会で誰の隣に座りたい？"],["What's a memorable thing that's happened at the table during a meal like that?","有沒有哪次聚餐，最讓你記住的是桌上發生的事？","食事会で、席での出来事が一番印象に残ったことはある？"]],"guest":[["Do you take a photo or start eating when the food arrives?","聚餐菜一上桌，你通常先拍照還是先吃？","料理が来たら、先に写真を撮る？ すぐ食べる？"],["Would you order something everyone knows or something nobody's tried?","如果輪到你點，你會點大家都敢吃的，還是大家都沒試過的？","注文するなら、みんなが食べられるもの？ 誰も食べたことがないもの？"],["At the end of the meal, would you still have room for dessert?","吃到最後如果還能加點甜點，你還吃得下嗎？","食事の最後にデザートを追加できたら、まだ食べられる？"]]},
+   {"en":"Something we do during a holiday","zh":"過節時會做的一件事","ja":"行事の日にすること","host":[["What do you most look forward to doing during the holiday?","你過節最想做的是哪一件事？","その行事の日に一番やりたいことは？"],["If I joined for the first time, what would you teach me first?","如果我第一次跟著做，你會先教我哪一個動作？","初めて一緒にやるなら、最初に何を教えてくれる？"],["Would you rather do the activity or watch someone else do it?","這個活動你喜歡自己做，還是在旁邊看別人做？","その活動は自分でやるほうが好き？ そばで見るほうが好き？"]],"guest":[["What picture would you take to make me guess the activity?","如果只能拍一張照片讓我猜活動，你會拍什麼？","写真一枚で何の活動か当ててもらうなら、何を撮る？"],["Do you look forward to the same part as you did as a kid?","小時候過這個節日，你最期待的部分跟現在一樣嗎？","子どもの頃に楽しみだったことは、今と同じ？"],["Has it ever gone wrong and turned out funny instead?","有沒有一次你試著做，結果歪掉、失敗，反而變得很好笑？","やってみたら失敗して、逆に面白くなったことはある？"]]}
+ ],
  jt:['What food do you eat at Chinese New Year?','Can you cook it?','What is your favorite festival food?'],
  tj:['What does that food taste like?','What do you eat at New Year in Japan?','Do Japanese people eat mooncakes?']},
-{en:'Is there a word, phrase, or well-known thing that people in your country immediately understand?',zh:'在你的國家，有沒有一個詞、一句話或一件大家熟悉的事，只要一提大家就知道在說什麼？',ja:'あなたの国で、言葉・フレーズ・有名な出来事など、聞けばすぐに意味が通じるものはありますか？',
- o:['A shared cultural belief|大家熟悉的文化觀念|文化的によく知られた考え方|blood type;personality;stars;luck|What is the belief? Why do people know it?',
-    'An internet meme or slang word|網路迷因或流行語|ネットミーム・流行語|meme;social media;young people|What is the exact word or phrase?',
-    'A famous quote or catchphrase|大家熟悉的名言或口頭禪|有名なセリフ・決まり文句|quote;advertisement;movie;popular|Where did this phrase come from?',
-    'A famous event or shared memory|知名事件或共同回憶|有名な出来事・共通の思い出|event;news;memory;everyone knows|What happened? Why do people remember it?',
-    'A nickname or special name|特殊暱稱或名稱|有名なあだ名・特別な呼び名|nickname;person;place;thing|Who or what does this name refer to?'],
+{en:"What phrase or thing do people around you recognize right away?",zh:"有什麼話或東西，你身邊的人一聽就懂？",ja:"身近な人なら、聞いてすぐ分かる言葉やものはある？",
+ o:[
+   {"en":"A way to greet or address someone","zh":"打招呼或稱呼別人的話","ja":"あいさつや人の呼び方","host":[["Can you say your phrase the way you'd normally say it?","你可以用平常的語氣說一次你選的那句嗎？","選んだ言葉を普段の言い方で言ってくれる？"],["What name would make you laugh coming from a friend but surprise you coming from a stranger?","有沒有一個稱呼，朋友叫你你會笑，陌生人叫你你會嚇一跳？","友達に呼ばれると笑うけど、知らない人に呼ばれるとびっくりする呼び方はある？"],["Have you had a nickname so long your real name started to sound strange?","有沒有一個綽號，你被叫久了，聽到本名反而覺得怪？","あだ名で呼ばれすぎて、本名で呼ばれると逆に変な感じがしたことはある？"]],"guest":[["What should I say back the first time I hear it?","我第一次聽到你選的那句，可以回什麼？","その言葉を初めて聞いたら、何て返せばいい？"],["Has a shop worker called you something that made you laugh?","你去買東西時，有沒有被店員叫過一個讓你忍不住笑的稱呼？","買い物中に店員さんの呼び方で笑いそうになったことはある？"],["What's the first thing you say to a friend you haven't seen in ages?","跟很久沒見的朋友一碰面，你通常第一句會說什麼？","久しぶりに友達に会ったら、最初に何て言う？"]]},
+   {"en":"An everyday phrase people know how to respond to","zh":"日常對話裡一聽就知道怎麼接的話","ja":"聞けばすぐ返し方が分かる日常の言葉","host":[["Can you say your phrase and let me guess what you want me to do?","你可以用你選的那句話跟我說一次，讓我猜你要我做什麼嗎？","選んだ言葉を言って、何をしてほしいか当てさせてくれる？"],["Is there a phrase your friends finish as soon as you start it?","有沒有一句你只講前半句，朋友就能接下去？","前半だけ言えば友達が続きを言える言葉はある？"],["Does your class say something another class wouldn't get?","你們班有沒有一句常講的話，換到別班說，人家反而聽不懂？","自分のクラスではよく言うけど、別のクラスには通じない言葉はある？"]],"guest":[["What sounds fine in person but gets taken the wrong way in a group chat?","有沒有一句話打在群組會被誤會，當面說卻沒問題？","直接なら平気なのに、グループチャットだと誤解される言葉はある？"],["What phrase sounds very different when you say it to family and friends?","有沒有一句話，你跟家人說和跟朋友說，口氣差很多？","家族に言うときと、友達に言うときで言い方が全然違う言葉はある？"],["Have you picked up a phrase a friend says all the time?","你有沒有把朋友的常用句學起來，後來自己也常講？","友達の口ぐせがうつって、自分もよく言うようになったことはある？"]]},
+   {"en":"Something polite with a second meaning","zh":"表面客氣，其實還有另一層意思的話","ja":"丁寧に聞こえるけど別の意味がある言葉","host":[["Does your phrase sound like what the speaker really means?","你選的那句話，聽起來和真正想說的是同一件事嗎？","その言葉は、聞こえた通りの意味？ それとも本音は別？"],["When you say “Let's hang out sometime,” do you usually make a plan later?","「改天再約」從你嘴裡說出來，你通常會真的再約嗎？","「また今度遊ぼう」と言ったら、本当にあとで予定を立てる？"],["What looks polite in a text but feels different out loud?","有沒有一句看文字很客氣，親耳聽卻完全是另一種感覺？","文字では丁寧なのに、声で聞くと全然違う感じがする言葉はある？"]],"guest":[["If a friend says “I'll come if I can,” do you include them in the booking?","如果朋友說「能去就去」，你要訂位時會先把他算進去嗎？","友達に「行けたら行く」と言われたら、予約の人数に入れる？"],["Can you say “Okay” two ways and let us guess which one you mean?","你可以用兩種語氣說一次「好喔」，讓我們猜哪次是真的好嗎？","「いいよ」を二通りで言って、どっちが本気か当てさせてくれる？"],["What do you text back when you really want to go?","如果你真的很想赴約，你會直接回一句什麼？","本当に行きたいときは、何て返す？"]]},
+   {"en":"A common excuse","zh":"常拿來當藉口的話","ja":"よくある言い訳","host":[["When a friend says “I've already left,” do you believe they're on the way?","朋友說「我已經出門了」，你會真的相信他在路上嗎？","友達に「もう出たよ」と言われたら、本当に向かっていると思う？"],["What do you usually say when you're ready to stop chatting?","聊天聊累了，你平常會用哪一句收尾？","話し疲れたとき、何と言って会話を終える？"],["What's the funniest reason for being late you've heard?","你聽過哪個遲到理由，光聽就覺得好笑？","聞いただけで笑った遅刻の理由は何？"]],"guest":[["Have you told the truth and had a friend think it was an excuse?","有沒有一次你說的是實話，朋友卻以為你在找藉口？","本当のことを言ったのに、友達に言い訳だと思われたことはある？"],["What would you say if someone said, “I did my homework but left it at home”?","如果同學說「功課寫了，但忘在家」，你會回什麼？","クラスメートが「宿題はやったけど家に忘れた」と言ったら、何て返す？"],["Is there an excuse you and a good friend both know is a joke?","有沒有一句藉口，你跟熟朋友一說出口，兩個人就知道是在開玩笑？","仲のいい友達に言えば、お互い冗談だと分かる言い訳はある？"]]},
+   {"en":"Slang, an idiom, or a joke","zh":"流行語、慣用語或玩笑","ja":"流行語や慣用句、冗談","host":[["What has your class said so much lately that you started saying it too?","你們班最近哪一句講到連你也被傳染？","最近クラスでよく聞いて、自分にもうつった言葉はある？"],["Can you use your phrase and let me guess if it's a compliment or a joke?","你能用你選的那句回我一次，讓我猜是在誇人還是在吐槽嗎？","選んだ言葉で返してみて。ほめてるのかツッコんでるのか当てていい？"],["Do you have an inside joke only a few friends get?","有沒有一個梗，只有你和幾個朋友聽了才會笑？","自分と数人の友達だけが笑う内輪ネタはある？"]],"guest":[["Did you guess the meaning right when you first heard a phrase you use a lot now?","你第一次聽到自己常用的那句話，有猜對意思嗎？","今よく使う言葉を初めて聞いたとき、意味を当てられた？"],["What do you say freely in a group chat but never around a teacher?","有沒有一句在群組裡很敢講、遇到老師就完全不會用的話？","グループチャットでは言うけど、先生の前では絶対言わない言葉はある？"],["Would it sound natural if I used your slang to say hi?","如果我用你說的流行語跟你打招呼，聽起來自然嗎？","その流行語であいさつしたら、自然に聞こえる？"]]},
+   {"en":"Something familiar from daily life or pop culture","zh":"生活中熟悉的現象或流行文化","ja":"日常や流行の中でよく知られているもの","host":[["Where did you first see the thing you want to share?","你第一次在哪裡看到你想介紹的東西？","紹介したいものを最初にどこで見た？"],["Did you try it or talk to friends about it after seeing it?","你看過之後，有沒有跟著試一次或拿去跟朋友聊？","見たあと、自分でも試したり友達と話したりした？"],["What one picture would you use to make me guess?","如果只用一張圖讓我猜，你會找哪張？","写真一枚で当ててもらうなら、どんな写真を探す？"]],"guest":[["What would you show me if I had ten seconds to understand it?","如果我想用十秒看懂你說的東西，你會給我看什麼？","十秒で分かるようにするなら、何を見せてくれる？"],["Have you and a friend laughed at totally different parts of the same thing?","你和朋友看同一個東西時，有沒有笑在完全不同的地方？","友達と同じものを見て、全然違うところで笑ったことはある？"],["If it appeared at school tomorrow, would you see it yourself or just watch someone's video?","如果它明天突然出現在我們學校，你會想先去看，還是覺得看看別人拍的就好？","明日学校にそれが現れたら、見に行く？ 誰かの動画で十分？"]]}
+ ],
  jt:['What is the exact word, phrase, or event?','What does it mean?','When do people use or mention it?'],
  tj:['Why do people in Japan ask about blood type?','Do young people still talk about blood type?','What other phrases do Japanese people know?']},
-{en:'What kind of teacher do you find annoying or reliable?',zh:'你覺得哪種老師讓人討厭，或值得信賴？',ja:'どんな先生が苦手ですか？どんな先生が信頼できますか？',
- o:['Strict but fair|嚴格但公平|厳しいけど公平|rules;same for everyone;trust|Do you like strict teachers?',
-    'Kind and patient|親切有耐心|優しくて忍耐強い|listen;smile;help|Who is your favorite teacher? Why?',
-    'Explains clearly|講解清楚|説明がわかりやすい|easy to understand;examples;slowly|What makes a class easy to understand?',
-    'Gives too much homework|作業太多|宿題が多すぎる|homework;every day;tired|How much homework do you have?',
-    'Doesn’t listen to students|不聽學生說話|生徒の話を聞かない|not fair;angry;only talks|What should a teacher do when students have problems?'],
+{en:"What kind of teacher do you trust? What kind do you dislike?",zh:"你信賴哪種老師？你不喜歡哪種老師？",ja:"どんな先生を信頼する？ どんな先生が苦手？",
+ o:[
+   {"en":"I trust teachers who make lessons clear or interesting.","zh":"我信賴認真教，會讓課好懂或有趣的老師","ja":"分かりやすく、面白く教えてくれる先生を信頼する。","host":[["Has a lesson ever grabbed your attention halfway through?","有哪一堂課，你本來沒興趣，聽到一半卻想繼續聽？","最初は興味がなかったのに、途中から聞きたくなった授業はある？"],["What kind of example helps you get it right away?","老師用什麼例子講解，你最容易一下就懂？","どんな例を出してもらうと、すぐ分かる？"],["Have you told friends something a teacher taught you?","你有沒有把老師上課教的東西拿去跟朋友講？","授業で習ったことを友達に話したことはある？"]],"guest":[["Can you still picture a demonstration a teacher did?","有沒有一個老師做過的示範，你現在還記得畫面？","今でも場面を覚えている先生の実演はある？"],["For a hard question, would you prefer a drawing or a walk-through?","遇到很難的題目，你比較想看老師畫圖，還是看他帶你做一次？","難しい問題なら、図を描いてほしい？ 一緒に一回やってほしい？"],["If you could teach me for five minutes, what would you teach?","如果輪到你教我五分鐘，你最想拿什麼來教？","五分だけ私に教えるなら、何を教えたい？"]]},
+   {"en":"I trust friendly teachers who listen to me.","zh":"我信賴親切好聊，也願意聽我把話說完的老師","ja":"話しやすくて、最後まで話を聞いてくれる先生を信頼する。","host":[["Has a teacher understood a topic you thought only classmates would get?","有沒有一個話題，你以為只有同學懂，結果老師也接得上？","同級生にしか通じないと思った話に、先生もついてきたことはある？"],["Do you like teachers starting chats or letting you come to them?","你喜歡老師主動找你聊，還是你想聊時再去找他？","先生から話しかけてほしい？ 話したいときに自分から行くほうがいい？"],["Do you still remember a joke a teacher made?","有沒有一句老師講的玩笑，你到現在還記得？","今でも覚えている先生の冗談はある？"]],"guest":[["What do you say first when you see a friendly teacher after class?","下課碰到好聊的老師，你通常會先說什麼？","休み時間に話しやすい先生に会ったら、最初に何て言う？"],["Would you keep talking if a teacher disagreed but heard you out?","跟你意見不同的老師如果願意先聽完，你會想繼續聊嗎？","意見が違っても、最後まで聞いてくれる先生なら話を続けたい？"],["Would you tell a teacher about a game or show you're into?","你會跟老師分享最近在玩的遊戲或看的劇嗎？","最近やっているゲームや見ているドラマの話を先生にもする？"]]},
+   {"en":"I trust teachers who care and help when students have trouble.","zh":"我信賴會關心學生、遇到問題時會提供幫助的老師","ja":"困ったときに気にかけて助けてくれる先生を信頼する。","host":[["What problem makes you think, “I'll ask a teacher”?","有什麼事你卡住時，會想說「我去問老師好了」？","どんなことで困ったら「先生に聞こう」と思う？"],["When a teacher helps, would you rather get a hint or see an example first?","老師幫你時，你比較喜歡他給一個提示，還是先做一次給你看？","先生に助けてもらうなら、ヒントがいい？ 一度やって見せてほしい？"],["Have you actually used a piece of advice from a teacher?","有沒有一個老師給你的建議，你後來真的用到了？","先生にもらったアドバイスを実際に使ったことはある？"]],"guest":[["Do you go see a teacher after class or message first when you need help?","想找老師幫忙時，你會下課去找，還是先傳訊息？","先生に相談したいとき、授業後に会いに行く？ 先にメッセージする？"],["Have you talked to a teacher about classes, clubs, or your future?","你有沒有跟老師聊過選科、社團或以後想做什麼？","授業選びや部活、将来のことを先生と話したことはある？"],["What did a teacher do with you once that you then felt ready to do alone?","有沒有一件事老師陪你做過一次，你後來就敢自己做？","先生と一度やってみて、そのあと一人でもできそうになったことはある？"]]},
+   {"en":"I trust teachers who clearly tell us what to do next.","zh":"我信賴會把接下來要做的事交代清楚的老師","ja":"次に何をすればいいか分かりやすく伝えてくれる先生を信頼する。","host":[["Has a teacher's reminder ever saved you from forgetting something?","有沒有一次老師再提醒一遍，你才想到差點少帶東西？","先生がもう一度言ってくれて、忘れ物をしそうだったと気づいたことはある？"],["When a teacher lists many things, do you note dates or what to bring first?","老師交代一大串事時，你會先記下日期，還是先記要帶什麼？","連絡がたくさんあるとき、日付と持ち物はどっちを先にメモする？"],["If a teacher says something once before the bell, do you remember?","老師只在下課前口頭講一次，你通常記得住嗎？","授業が終わる直前に一回だけ言われても、だいたい覚えていられる？"]],"guest":[["When someone asks the group chat what to bring, do you answer or wait too?","班群有人問「明天到底要帶什麼」，你通常是回答的人，還是一起等答案的人？","クラスのグループで「明日何持ってくの？」と聞かれたら、答える側？ 待つ側？"],["What do you miss more easily: a reminder on the board or a group message?","你最容易漏看黑板上的提醒，還是群組裡的訊息？","黒板の連絡とグループのメッセージ、どっちを見落としやすい？"],["Would you screenshot a short schedule or just check it once?","如果老師給你一張簡短的行程表，你會截圖留著，還是確認一次就好？","先生から短い予定表が来たら、スクショする？ 一回確認すれば十分？"]]},
+   {"en":"I trust teachers who stay calm and treat students consistently.","zh":"我信賴情緒穩定、對學生態度一致的老師","ja":"落ち着いていて、生徒への態度が変わらない先生を信頼する。","host":[["What kind of teacher could you tell directly if you forgot your homework?","有哪種老師，就算你忘了交作業也敢直接去跟他說？","宿題を出し忘れても、直接言いに行けるのはどんな先生？"],["Have you seen a teacher quiet the class without raising their voice?","全班很吵時，你見過哪個老師不用提高音量，大家也會安靜？","クラスが騒がしくても、声を荒げずに静かにできる先生を見たことはある？"],["What could a teacher say after a wrong answer that would make you try again?","你答錯題時，老師說什麼，你還會想再試一次？","答えを間違えたとき、先生にどう言われたらもう一度やってみたい？"]],"guest":[["If you get stuck in front of the class, do you want a hint or more time?","在全班面前卡住時，你希望老師先給個提示，還是多等你一下？","みんなの前で詰まったら、ヒントがほしい？ もう少し待ってほしい？"],["Is it easier to say “I still don't get it” when the teacher stays calm?","老師講話很平靜時，你會比較敢說「我還是不懂」嗎？","先生が落ち着いて話すと、「まだ分かりません」と言いやすい？"],["Has a teacher ever reacted more calmly than you expected?","有沒有一次你以為老師會生氣，結果他反應比你想的平靜？","怒られると思ったのに、先生が思ったより落ち着いていたことはある？"]]},
+   {"en":"I don't like teachers whose lessons are hard to follow.","zh":"我不喜歡上課讓我難以跟上或很難專心的老師","ja":"授業についていきにくかったり、集中しにくかったりする先生は苦手。","host":[["What makes you lose track most: quiet, fast, or off-topic talk?","太小聲、講太快和一直岔題，你最容易在哪一種課跟丟？","声が小さい、話が速い、話がそれる。どれが一番ついていきにくい？"],["If you miss something, do you look at classmates or the board first?","你發現自己漏聽一段時，會先看同學還是先看黑板？","聞き逃したとき、まず友達を見る？ 黒板を見る？"],["Has a different seat made a class much easier to follow?","你有沒有因為換了座位，突然覺得某堂課好懂很多？","席が変わったら、急に授業が分かりやすくなったことはある？"]],"guest":[["If a slide changes halfway through your notes, do you take a photo, ask a friend, or leave a blank?","投影片抄一半就換頁，你會拍照、問同學，還是先空著？","ノートの途中でスライドが変わったら、写真を撮る？ 友達に聞く？ 空欄にする？"],["If you can't hear, would you ask the teacher to repeat it?","如果聽不清楚，你會直接請老師再說一次嗎？","聞き取れなかったら、先生にもう一度言ってもらう？"],["Is there a small sound that instantly distracts you in class?","有沒有哪一種上課的小聲音，你一聽到就開始分心？","授業中、聞くとすぐ気が散る小さな音はある？"]]},
+   {"en":"I don't like teachers who show off or give tests much harder than the practice.","zh":"我不喜歡上課愛炫耀，或考題難到讓我跟不上練習的老師","ja":"授業で自慢ばかりしたり、練習よりずっと難しい問題を出したりする先生は苦手。","host":[["What kind of story makes you wish a teacher would get back to the lesson?","老師講自己的事時，講到哪一種你就開始等他回到課本？","先生がどんな自分の話をすると、早く授業に戻ってほしいと思う？"],["Have you seen a test question and thought, “I studied, but what even is this?”","有沒有一題你翻開就想「我有念，但這題怎麼長這樣」？","問題を見て「勉強したのに、何この問題？」と思ったことはある？"],["Do you skip a really hard question or give it a shot first?","遇到超難的題目，你會跳過，還是先跟它拚一下？","すごく難しい問題は飛ばす？ まず挑戦する？"]],"guest":[["What kind of story about a teacher's own life would you want to hear?","老師上課講自己的故事，有什麼內容你其實會想聽？","先生自身の話でも、どんな話なら聞いてみたい？"],["If you wrote a question for a friend, would you make it doable or add a funny trick?","如果你出一題給朋友，你會想看他解得出來，還是放個好笑的小陷阱？","友達に問題を作るなら、解ける問題にする？ 面白いひっかけを入れる？"],["After a tough test, do you compare answers or change the subject?","考完一張很難的考卷，你會跟同學對答案，還是想趕快換話題？","難しいテストのあと、友達と答え合わせする？ すぐ話題を変える？"]]},
+   {"en":"I don't like teachers who scold easily or say hurtful things.","zh":"我不喜歡動不動就罵人，或講話傷人的老師","ja":"すぐ怒ったり、傷つく言い方をしたりする先生は苦手。","host":[["After a small mistake, would you prefer a quiet reminder then or a talk after class?","做錯一件小事，你比較希望老師當場小聲說，還是下課再講？","小さなミスなら、その場でそっと言ってほしい？ 授業後に話してほしい？"],["If a teacher wrongly thinks you're talking, do you explain right away?","被老師誤會在聊天時，你會馬上解釋嗎？","おしゃべりしていたと誤解されたら、すぐに説明する？"],["What would you take better if a teacher said it in a different tone?","有沒有一句話，老師換個口氣講，你就比較聽得進去？","先生が言い方を変えるだけで、聞き入れやすくなる言葉はある？"]],"guest":[["If a teacher corrects you in front of everyone, would you try again?","答錯題被當場提醒時，你還會想舉手再試嗎？","答えを間違えてその場で注意されたら、また手を挙げてみたい？"],["When a teacher suddenly speaks loudly, do you focus or tune out?","老師突然把音量拉高，你會專心聽，還是反而聽不進去？","先生が急に声を大きくしたら、集中できる？ 逆に頭に入らない？"],["After a tense class, do you want quiet time or a quick chat with friends?","上完一堂氣氛很緊的課，你比較想自己安靜一下，還是找同學聊兩句？","ピリピリした授業のあと、一人で落ち着きたい？ 友達と少し話したい？"]]},
+   {"en":"I don't like teachers who play favorites or use different standards.","zh":"我不喜歡偏心，或用不同標準對待學生的老師","ja":"ひいきしたり、生徒によって基準を変えたりする先生は苦手。","host":[["If a teacher calls on the same people, do you raise your hand more or give up?","如果老師總是點同幾個同學，你會更想舉手，還是乾脆不舉？","先生がいつも同じ人を当てるなら、もっと手を挙げる？ もう挙げない？"],["If everyone forgot but only you were called out, what would you say first?","大家都忘了帶東西，只有你被叫到時，你第一句會想說什麼？","みんな忘れたのに自分だけ注意されたら、最初に何と言いたい？"],["If everyone wants the same chance, would you take turns, draw lots, or volunteer?","全班都想要同一個機會，你希望輪流、抽籤，還是自己爭取？","みんなが同じことをやりたいなら、順番、くじ引き、立候補のどれがいい？"]],"guest":[["If an assignment has different rules for different students, would you ask right away?","同一份作業，老師對不同人要求不一樣，你當場會問嗎？","同じ課題なのに人によって条件が違ったら、その場で聞く？"],["If you were the favorite, would you feel happy or uncomfortable?","如果被特別照顧的剛好是你，你會覺得開心還是不自在？","自分が特別扱いされたら、うれしい？ 居心地が悪い？"],["Have you wanted to speak up for a misunderstood classmate but felt nervous?","你有沒有看過同學被誤會，想幫他說一句，又有點不敢？","誤解された友達をかばいたかったけど、言いづらかったことはある？"]]},
+   {"en":"I don't like teachers who control too much or change agreed rules.","zh":"我不喜歡管得太多，或說好的規矩又自己改掉的老師","ja":"細かく口を出したり、決めたルールを変えたりする先生は苦手。","host":[["What would you rather decide yourself: seats, groups, or how to take notes?","座位、分組、做筆記，你最想自己決定哪一件？","席、班分け、ノートの取り方なら、どれを自分で決めたい？"],["What little classroom habit would you like to do your own way?","有哪個上課的小習慣，你希望老師讓你照自己的方式做？","授業中に自分のやり方でさせてほしい小さなことはある？"],["If groups had to be redrawn after you'd picked teammates, who would you talk to first?","如果大家已經找好組員，上課才知道要重抽，你第一個會找誰聊天？","班を決めたあとにくじ引きでやり直すことになったら、まず誰と話す？"]],"guest":[["If homework due next week suddenly became due tomorrow, what would you say first?","作業原本說好下週交，突然改成明天，你第一個會想說什麼？","来週提出だった宿題が急に明日までになったら、まず何て言いたい？"],["What should a teacher only need to remind you about once?","有哪種小事，你覺得老師提醒一次就夠了？","先生に一回だけ言ってもらえれば十分だと思うことは何？"],["If you were in charge of half a lesson, what would you do first?","如果老師真的讓你自己安排半堂課，你會先做什麼？","授業の半分を自由に使えるなら、まず何をする？"]]},
+   {"en":"There isn't a teacher I particularly dislike.","zh":"我沒有特別不喜歡的老師","ja":"特に苦手な先生はいない。","host":[["What class are you looking forward to most these days?","你現在最期待上哪一堂課？","今、一番楽しみにしている授業は？"],["Does any teacher make the room feel relaxed just by walking in?","有沒有個老師一進教室，你就知道今天氣氛會很輕鬆？","教室に入ってきた瞬間、今日は気楽に過ごせそうと思う先生はいる？"],["What happens in class that even the teacher laughs at with you?","有哪一件班上常發生的小事，你覺得老師也在跟你們一起笑？","クラスでよく起きることで、先生も一緒に笑うことはある？"]],"guest":[["If I could join one class with you, which would you take me to?","如果我去你們班上一堂課，你最想帶我去上哪一種課？","一緒に授業を一つ受けられるなら、どんな授業に連れていってくれる？"],["Is there a teacher's phrase your whole class imitates?","你們班有沒有一句老師的口頭禪，大家都會模仿？","クラスのみんながまねする先生の口ぐせはある？"],["With a new teacher, what do you notice first: how they teach, speak, or chat with students?","遇到新老師，你會先注意他上課方式、講話口氣，還是他會不會跟大家聊天？","新しい先生で最初に気になるのは、教え方、話し方、それともみんなと話すかどうか？"]]}
+ ],
  jt:['Who is your favorite teacher?','What makes a teacher easy to talk to?','Do you like strict teachers?'],
  tj:['How do Japanese students greet teachers?','Do you have a homeroom teacher?','What kind of teacher is popular in Japan?']},
-{en:'What is something you spend money on that your parents don’t understand?',zh:'你會花錢買什麼爸媽不懂的東西？',ja:'親に理解されないけど、お金を使っているものは何ですか？',
- o:['Music, CDs or idols|音樂、CD 或偶像|音楽・CD・推し活|idol;same CD;handshake;photo|Who is your favorite idol or singer?',
-    'Games|遊戲|ゲーム|in-game items;gacha;skins|What games do you play?',
-    'Clothes or accessories|衣服或飾品|服・アクセサリー|fashion;brand;cute|Where do you buy clothes?',
-    'Food and drinks|食物和飲料|食べ物・飲み物|bubble tea;snacks;every day|What drink do you buy most?',
-    'Anime goods|動漫周邊|アニメグッズ|character;figure;keychain|Which anime character do you like?'],
+{en:"What have you bought or really want to buy that your parents don't quite get?",zh:"你買過或很想買什麼，是爸媽不太能理解的？",ja:"買ったものや欲しいもので、親にはあまり理解されないものは何？",
+ o:[
+   {"en":"I buy hobby items or collectibles.","zh":"我會花錢買興趣用品或收藏品","ja":"趣味のものやコレクションにお金を使う。","host":[["Which collectible would you bring to show classmates?","你最想帶哪一件收藏來給同學看？","クラスメートに見せたいコレクションはどれ？"],["If family says two items look the same, what difference would you point out?","家人如果說兩件看起來一樣，你會指給他看哪裡不同？","家族に「同じに見える」と言われたら、どこが違うと教える？"],["Do you think it over or buy a collectible before you miss out?","你買收藏品會等到想清楚再買，還是怕錯過就先下手？","コレクションはよく考えてから買う？ 買い逃す前にすぐ買う？"]],"guest":[["Do you open it and play with it, or keep it in the box?","買到手以後，你會拆開來玩，還是完整留著？","買ったら開けて遊ぶ？ 箱に入れたまま取っておく？"],["Do you trade with other fans or prefer to keep what you buy?","你會跟同好交換收藏，還是買到就不太想放掉？","同じ趣味の人と交換する？ 買ったものは手放したくない？"],["Have you changed your mind about something after seeing it in person?","有沒有一件你以為自己不喜歡，看到實物後卻改變心意？","好きじゃないと思っていたのに、実物を見て気が変わったものはある？"]]},
+   {"en":"I spend money on games or gaming gear.","zh":"我會花錢玩遊戲或買遊戲設備","ja":"ゲームやゲーム機器にお金を使う。","host":[["What are you most willing to spend money on in gaming?","玩遊戲時，你最捨得花錢買什麼？","ゲームで一番お金をかけてもいいと思うものは何？"],["What gear made a difference as soon as you tried it?","有沒有一樣設備，你一換上就覺得遊戲玩起來有差？","使ってすぐプレイが変わったと感じた機器はある？"],["Would you show your friends a new skin or gear right away?","買到新造型或裝備，你會立刻拿去給朋友看嗎？","新しいスキンや装備を買ったら、すぐ友達に見せる？"]],"guest":[["If I played your game, what would you tell me not to bother buying?","如果我跟你玩同一款遊戲，你會提醒我哪樣東西可以省下來？","同じゲームをするなら、何は買わなくていいと教えてくれる？"],["Have you bought something just because it looked cool, even if you'd rarely use it?","你有沒有因為一個東西很好看，明明不太會用還是買了？","あまり使わないのに、見た目がよくて買ったものはある？"],["Would you keep buying things in one game or save for the next game?","你會一直玩同一款遊戲慢慢買，還是存錢去買下一款？","同じゲームに少しずつ課金する？ 次のゲームのために貯める？"]]},
+   {"en":"I pay for apps or subscriptions.","zh":"我會付費使用應用程式或訂閱服務","ja":"アプリや定額サービスにお金を払う。","host":[["What feature first made you willing to pay?","你第一次是為了哪個功能願意付錢？","初めてお金を払ってもいいと思った機能は何？"],["Has a payment alert reminded you about a subscription you forgot?","有沒有看到扣款通知，才想起自己還訂著的服務？","引き落とし通知を見て、まだ契約中だと気づいたサービスはある？"],["What app would you pay to use with friends but not on your own?","有什麼程式你會願意和朋友一起用，一個人卻不會買？","友達となら使うけど、一人では買わないアプリはある？"]],"guest":[["Would you keep using your favorite app if only the free version were available?","如果最常用的程式明天只能用免費版，你還會繼續用嗎？","一番よく使うアプリが無料版だけになっても使い続ける？"],["Did you ever start a free trial and actually keep the service?","你有沒有原本只想試用，後來真的留下來的服務？","お試しだけのつもりが、そのまま使い続けたサービスはある？"],["For music, would you pick skipping ads or listening offline?","如果聽歌只能在「跳過廣告」跟「沒網路也能聽」選一個，你會選哪個？","音楽なら、広告を飛ばせるのとオフラインで聴けるの、どっちを選ぶ？"]]},
+   {"en":"I buy everyday things, snacks, or drinks I like.","zh":"我會買自己喜歡的日常用品或吃喝的東西","ja":"好きな日用品や食べ物、飲み物を買う。","host":[["Which shop do you usually stop at after school?","放學買東西時，你最容易在哪一家店停下來？","放課後に買い物するとき、つい寄るお店は？"],["What do you still want to buy even when family says you already have one?","有哪樣東西家人覺得家裡已經有，你還是想再買？","家族に「もう持ってる」と言われても買いたいものはある？"],["Have you been excited to buy something and hardly used it afterward?","有沒有一樣你買的時候很開心，回去卻很少用？","買ったときはうれしかったのに、ほとんど使っていないものはある？"]],"guest":[["What snack or drink flavor do you keep coming back for?","你有沒有喜歡某種飲料或零食，會一直回去買同一個口味？","何度も同じ味を買う飲み物やお菓子はある？"],["For clothes or accessories, do you pick your usual colors or try a new style?","買衣服或小物時，你最常挑平常就會用的顏色，還是想換個風格？","服や小物はいつもの色を選ぶ？ 雰囲気を変えてみる？"],["Have you gone shopping just to tag along and ended up buying the most?","你有沒有本來只是陪朋友逛，最後買最多的反而是自己？","友達の買い物についていっただけなのに、自分が一番買ったことはある？"]]},
+   {"en":"I buy gifts for friends.","zh":"我會買禮物送給朋友","ja":"友達にプレゼントを買う。","host":[["What gift did you know was a hit as soon as your friend opened it?","你送過什麼，朋友一拆開，你就知道自己送對了？","友達が開けた瞬間、「これにしてよかった」と思ったプレゼントは？"],["Do you ask what a friend wants or go for a surprise?","挑禮物時，你比較喜歡先問對方想要什麼，還是想給他驚喜？","プレゼントは欲しいものを聞く？ サプライズにする？"],["Have you seen something in a shop and thought, “That's so my friend”?","有沒有一樣你逛到就想「這也太像某個朋友了」的東西？","店で見て「あの友達っぽい」と思ったものはある？"]],"guest":[["What little gift showed that a friend remembered something you said?","你收過什麼小禮物，會覺得朋友真的有記得你說過的話？","自分が話したことを覚えてくれていたと感じた小さなプレゼントは？"],["With a friend's birthday tomorrow and little money left, would you buy, make, or celebrate another way?","好友明天生日，你手邊只剩一點零用錢，你會買、自己做，還是換一種方式慶祝？","友達の誕生日が明日でお金が少ししかないなら、買う？ 作る？ 別の方法で祝う？"],["Have you hidden a gift so well you nearly forgot where it was?","你有沒有把禮物藏得太好，最後連自己都差點忘記放哪裡？","プレゼントを隠しすぎて、自分でも場所を忘れそうになったことはある？"]]},
+   {"en":"I rarely shop, but there's something I really want.","zh":"我平常很少買東西，但有一樣物品很想買","ja":"普段はあまり買わないけど、どうしても欲しいものがある。","host":[["What would you most like to do with the thing you want to buy?","你想買的那個東西，最想拿它做什麼？","欲しいものを手に入れたら、一番何に使いたい？"],["Did seeing someone use it make you want it, or were you already looking for it?","你是看到別人用才想買，還是自己早就想找這樣的東西？","人が使っているのを見て欲しくなった？ それとも前から探していた？"],["If you could borrow it for one day, what would you test before buying?","如果你只能先借一天，試完哪一件事就知道值不值得買？","一日だけ借りられるなら、買うか決めるために何を試す？"]],"guest":[["Would you try it in a shop or is a video enough to decide?","你會想去店裡摸到實物再決定，還是看影片就夠了？","お店で実物を触って決めたい？ 動画を見れば十分？"],["Would you still buy one if a friend offered to share theirs?","如果朋友願意跟你共用，你還會想自己買一個嗎？","友達が貸してくれるとしても、自分のものが欲しい？"],["If it went on sale tomorrow, would you buy it or wait until you needed it?","如果明天剛好打折，你會馬上買，還是想等到真的需要時？","明日安くなったらすぐ買う？ 本当に必要になるまで待つ？"]]}
+ ],
  jt:['How much is your favorite thing?','Do your parents give you pocket money?','What do you want to buy next?'],
  tj:['How much is a CD in Japan?','Do you get pocket money?','What is popular to buy in Japan now?']},
-{en:'What is something you want to try but haven’t had the chance to do yet?',zh:'有什麼事你很想試試看，但還沒有機會？',ja:'やってみたいけど、まだ機会がないことは何ですか？',
- o:['A part-time job|打工|アルバイト|money;experience;no time;school rule|What job do you want to try?',
-    'Travel abroad|出國旅行|海外旅行|country;plane;someday|Which country do you want to visit?',
-    'Learn a new skill|學新技能|新しいことを習う|guitar;dance;cooking|What do you want to learn?',
-    'Join a competition or event|參加比賽或活動|大会・イベントに出る|contest;stage;nervous|What competition would you like to join?',
-    'Live alone|一個人住|一人暮らし|freedom;cooking;university|Do you want to live alone in the future?'],
+{en:"What do you want to try but haven't had the chance to do yet?",zh:"你想試什麼，但還沒機會？",ja:"やってみたいけど、まだ機会がないことは何？",
+ o:[
+   {"en":"I want to travel or plan a trip with friends.","zh":"我想去旅行，或和朋友自己安排一次旅行","ja":"旅行に行ったり、友達と旅行の計画を立てたりしたい。","host":[["Where do you most want to go, and what would you do first there?","你最想去哪個地方？到了會先做什麼？","一番行きたい場所はどこ？ 着いたらまず何をする？"],["Would you pick a travel buddy who's good at navigating, finding food, or taking photos?","你最想跟哪種旅伴一起去：會找路、會挑吃的，還是很會拍照的？","道を探すのが得意な人、おいしい店を選べる人、写真が上手な人なら、誰と行きたい？"],["With one evening on a trip, would you explore or go back and chat with friends?","如果旅行中只能安排一個晚上，你會想出去逛，還是回住的地方跟朋友聊天？","旅行で夜が一晩だけなら、出かける？ 宿で友達と話す？"]],"guest":[["Has a photo or video made you want to go somewhere yourself?","有沒有哪張照片或哪部影片讓你想親自去那裡？","写真や動画を見て、自分でも行きたくなった場所はある？"],["Do you fill the day with plans or leave time to wander?","你出門玩喜歡排滿一整天，還是留時間亂走？","旅行では一日予定を入れる？ ぶらぶらする時間を残す？"],["If you could bring back one little souvenir, what would it be?","如果只能帶一樣小東西回來，你會拿什麼當旅行紀念？","小さなお土産を一つだけ持ち帰るなら、何にする？"]]},
+   {"en":"I want to try a sport or outdoor activity.","zh":"我想試一種運動或戶外活動","ja":"スポーツやアウトドアをやってみたい。","host":[["What part of the activity looks the most fun?","你想試的活動裡，哪一個動作看起來最好玩？","やってみたい活動で、どの動きが一番楽しそう？"],["For your first try, would you go with someone skilled or another beginner?","第一次你會找很會的人陪，還是找一個也沒試過的朋友？","初めてなら上手な人と行く？ 同じ初心者の友達と行く？"],["What part makes you nervous just thinking about it?","哪個部分光想到就有點緊張？","考えるだけでちょっと緊張するのはどの部分？"]],"guest":[["Would you watch someone first or want to go first?","到了現場你會先看別人做，還是想第一個上？","着いたら他の人を先に見る？ 一番にやってみたい？"],["If your first try went terribly, would you laugh and try again or take a break?","如果第一次做得超糟，你會覺得好笑想再試，還是先休息一下？","初めてで大失敗したら、笑ってもう一回やる？ 少し休む？"],["What outdoor activity would you get up early for?","有哪種戶外活動，你願意為了它特地早起？","早起きしてでもやりたいアウトドアは何？"]]},
+   {"en":"I want to learn to drive or ride a scooter.","zh":"我想學會開車或騎機車","ja":"車やバイクの運転を覚えたい。","host":[["Where would you most like to go on your own once you can drive or ride?","學會以後，你最想自己去哪裡？","運転できるようになったら、一人でどこに行きたい？"],["Who would you want to teach you on your first practice day?","第一次練習，你最想找誰教你？","初めて練習するとき、誰に教えてもらいたい？"],["What sounds hardest: starting, turning, or parking?","起步、轉彎、停車，你光想就覺得哪個最難？","発進、曲がる、駐車なら、どれが一番難しそう？"]],"guest":[["Are you more excited to go out alone or take a friend for the first time?","你比較期待自己出門，還是第一次載朋友出去？","一人で出かけるのと、初めて友達を乗せるの、どっちが楽しみ？"],["Is there a road where you picture yourself driving or riding someday?","坐車時，有沒有哪一段路會讓你想像自己以後在開或騎？","車に乗っていて、いつか自分で運転したいと思う道はある？"],["Would a friend watching your first practice make you calmer or more nervous?","第一次練習如果朋友在旁邊看，你會比較安心，還是更緊張？","初めての練習を友達に見られたら、安心する？ 余計に緊張する？"]]},
+   {"en":"I want to take something apart or remake it.","zh":"我想自己拆裝或改造一樣東西","ja":"何かを分解したり改造したりしてみたい。","host":[["What makes you curious about what's inside?","有哪樣東西你看到就想知道裡面長怎樣？","中がどうなっているか気になるものは何？"],["What feature would you add to something old?","如果能改造一件舊東西，你想讓它多出什麼功能？","古いものを改造するなら、どんな機能を足したい？"],["Would you work it out yourself or try it with a friend?","你比較想自己慢慢弄，還是找一個朋友一起試？","一人でじっくりやる？ 友達と一緒に試す？"]],"guest":[["Have you taken something apart and ended up with a mystery screw?","你以前有沒有拆過小東西，最後發現多了一顆不知道裝哪裡的螺絲？","分解したあと、どこに戻すか分からないネジが残ったことはある？"],["What sounds most fun: taking it apart, putting it back, or changing how it looks?","拆開、重新裝回去、改外型，你覺得哪一步最好玩？","分解、組み立て直し、見た目を変えることなら、どれが一番楽しそう？"],["If it worked, would you use it every day or send a photo to friends first?","如果成功了，你會想每天拿來用，還是先拍給朋友看？","成功したら、毎日使いたい？ 先に写真を撮って友達に見せたい？"]]},
+   {"en":"I want to try something related to future studies or work.","zh":"我想試一件跟升學或工作有關的事","ja":"進学や仕事に関わることを試したい。","host":[["Would you try a new class, prepare for an exam, or try a job first?","你想先體驗新的課程、準備考試，還是試一份工作？","新しい授業、受験勉強、仕事の体験なら、何を先にやりたい？"],["If you could sit in on one class you're interested in, which would you pick?","如果可以旁聽一堂你想讀的課，你想坐進哪個教室？","興味のある授業を一つ見学できるなら、どれに行く？"],["If you could spend an afternoon working alongside shop staff, what would you want to see them do?","如果可以跟著一家店的人做一個下午，你最想看他們忙什麼？","お店の人と午後を過ごせるなら、どんな仕事を見たい？"]],"guest":[["What would you do with your first paycheck?","如果你去打工，你會拿第一筆薪水做什麼？","バイトの初給料を何に使う？"],["What would you ask students at a school you'd like to attend?","到一所你想讀的學校參觀時，你最想問那裡的學生什麼？","行きたい学校を見学するなら、そこの生徒に何を聞きたい？"],["What job didn't interest you as a kid but makes you curious now?","有沒有一種工作，你小時候完全沒興趣，現在反而有點好奇？","子どもの頃は興味がなかったけど、今は少し気になる仕事はある？"]]},
+   {"en":"I want to try something new in my personal life.","zh":"我想試一件跟自己生活有關的新體驗","ja":"自分の生活で新しいことを体験したい。","host":[["What new thing would you like to try in your life?","你最想在生活裡試的是什麼？","生活の中で一番試してみたいことは何？"],["Did someone inspire you, or had you wanted to do it for a while?","你是看到誰做了也想試，還是早就自己想做？","誰かがやっているのを見てやりたくなった？ 前から自分でやりたかった？"],["Would you try it for a day or want it to become part of your life?","你想先體驗一天看看，還是希望以後都能這樣？","一日試してみたい？ それともこれからもずっと続けたい？"]],"guest":[["Would you try it on your own or with a friend?","你想自己試，還是希望有朋友陪你？","一人で試したい？ 友達についてきてほしい？"],["Which part are you most curious to compare with what you imagined?","有哪個部分你最想知道，真的做了會不會跟想像中一樣？","実際にやったら想像通りか、一番気になる部分はどこ？"],["If it worked out, which moment would you share with friends?","如果試成了，你最想跟朋友分享哪個畫面？","うまくいったら、どの場面を友達に見せたい？"]]},
+   {"en":"I want to try something I don't have time or money for yet.","zh":"我想體驗一件現在受時間或預算限制的事","ja":"時間やお金の都合で、まだできていないことを体験したい。","host":[["Are you more short on time or money for the thing you want to do?","你想做的那件事，現在比較缺時間，還是比較缺錢？","やりたいことに足りないのは、時間とお金のどっち？"],["Have you saved any places to go or things to try for later?","你有沒有先把想去的地方或想做的事存起來？","行きたい場所ややりたいことを、あとで見られるように保存している？"],["If you could try just one small part first, what would you choose?","如果只能先試一小部分，你會挑哪部分？","少しだけ先に体験できるなら、どの部分を選ぶ？"]],"guest":[["If you suddenly got the chance tomorrow, who would you invite first?","如果明天突然有機會，你最想先揪誰？","明日いきなりできることになったら、最初に誰を誘う？"],["If a friend wanted to go but had a very different budget, would you change the plan together?","如果朋友也想去，但預算跟你差很多，你們會想一起改計畫嗎？","友達も行きたいけど予算がかなり違ったら、一緒に計画を変える？"],["Have you found a cheaper way to do something you thought was too expensive?","有沒有一件本來覺得太貴的事，後來你找到比較便宜的玩法？","高すぎると思ったけど、安く楽しむ方法を見つけたことはある？"]]}
+ ],
  jt:['What job do you want in the future?','What stops you from trying it?','What do you want to do this winter vacation?'],
  tj:['What do Japanese students do in summer vacation?','Can you work part-time?','Which country do you want to visit?']},
-{en:'What do you think is a waste of time, but you just can’t stop doing it in your daily life?',zh:'什麼事你覺得很浪費時間，卻每天都停不下來？',ja:'時間の無駄だと思うけど、毎日やめられないことは何ですか？',
- o:['Social media|社群媒體|SNS|Instagram;TikTok;trendy;hours|Which app do you use most?',
-    'Short videos|短影音|ショート動画|one more;funny;scroll|What kind of short videos do you watch?',
-    'Games|遊戲|ゲーム|one more game;friends;level|How long do you play every day?',
-    'Dramas or anime|追劇或動畫|ドラマ・アニメ|next episode;midnight|What are you watching now?',
-    'Staying in bed|賴床|ゴロゴロ・二度寝|alarm;five more minutes;weekend|What time do you get up on weekends?'],
+{en:"What do you spend a lot of time on in everyday life?",zh:"你平常在哪件事上花很多時間？",ja:"普段、何にたくさん時間を使っている？",
+ o:[
+   {"en":"Scrolling, checking social media, or watching clips","zh":"滑手機、看社群或刷影片","ja":"スマホでSNSやショート動画を見る","host":[["What kind of post makes you stop scrolling lately?","最近你刷到哪種內容，最容易讓你停下來看？","最近どんな投稿でスクロールの手が止まる？"],["What do you send to friends as soon as you see it?","有什麼東西你一看到就會傳給朋友？","見つけたらすぐ友達に送るものは何？"],["When does “I'll just scroll for a minute” usually turn into a long time?","你最常在什麼時候想「只滑一下」，結果滑了很久？","「ちょっとだけ見る」が長くなりがちなのはどんなとき？"]],"guest":[["Do you actually go back and watch videos you've saved?","你存過的影片，真的會回去看嗎？","保存した動画、本当にあとで見る？"],["Do you focus on videos or watch while you eat?","你是會專心看影片的人，還是一邊吃飯一邊看？","動画だけに集中する？ ご飯を食べながら見る？"],["What kind of video do you call boring but still watch to the end?","有沒有一種影片你嘴上說很無聊，還是會看完？","つまらないと言いつつ最後まで見ちゃう動画はある？"]]},
+   {"en":"Watching shows, anime, or favorite videos again","zh":"追劇、看動畫，或重看喜歡的影片","ja":"ドラマやアニメを見たり、好きな動画を見返したりする","host":[["What have you wanted to binge lately?","最近哪一部讓你想一口氣追下去？","最近一気見したくなった作品は何？"],["Which character makes you want to keep watching as soon as they appear?","哪個角色一出場，你就比較想看？","出てくると続きが見たくなるキャラは誰？"],["Which five minutes would you show to get me interested in a show?","如果只准用五分鐘讓我對一部作品有興趣，你會放哪一段？","五分だけで作品をすすめるなら、どの場面を見せる？"]],"guest":[["What would you rewatch even though you know the ending?","有哪一部你知道結局，還是願意重看？","結末を知っていても見返したい作品はある？"],["Have you badly wanted the next episode before it came out?","有沒有一次你最想看下一集，偏偏下一集還沒出？","続きがすごく気になるのに、次の話がまだ出ていなかったことはある？"],["Do you watch with friends or finish it alone and talk later?","你喜歡跟朋友一起看，還是自己先追完再找人聊？","友達と一緒に見る？ 一人で最後まで見てから話す？"]]},
+   {"en":"Playing games","zh":"玩遊戲","ja":"ゲームをする","host":[["Which game makes you say “One more round”?","哪款遊戲最容易讓你說「再一場」？","「もう一回だけ」と言いたくなるゲームは？"],["Do you keep playing to win or because your friends are still online?","你是比較容易因為想贏留下來，還是因為朋友還在線上？","勝ちたいから続ける？ 友達がまだオンラインだから続ける？"],["What level have you been stuck on but still wanted to beat by yourself?","有沒有一關卡了很久，你還是一定想自己過？","長く詰まっていても、自力でクリアしたいステージはある？"]],"guest":[["Have you been about to quit a match, then stayed after a sudden comeback?","有沒有一局原本想退出，看到局勢突然翻盤又留下來？","抜けようとした試合で、急に逆転して残ったことはある？"],["What game would you play if you only had ten minutes?","如果只剩十分鐘，你會挑什麼遊戲來玩？","十分しかなかったら、何のゲームをする？"],["When you're stuck, do you ask a friend or avoid hints to keep it fun?","卡關時你會請朋友教，還是怕被提示之後就不好玩了？","詰まったとき、友達に聞く？ ヒントを聞くとつまらないから聞かない？"]]},
+   {"en":"Doing a hobby or chatting with people","zh":"做自己喜歡的事，或和別人聊天","ja":"趣味を楽しんだり、おしゃべりしたりする","host":[["What makes you forget to check the time when you start doing it?","有什麼事你一開始做就忘記看時間？","始めると時間を見るのを忘れることは何？"],["What topic makes you tell friends, “Wait, one more thing”?","跟朋友聊到哪種話題，你最容易說「等一下，我還有一件事」？","友達と何を話すと「待って、もう一つだけ」となりやすい？"],["Have you watched a friend do a hobby and ended up more into it than them?","你有沒有一個興趣，本來看朋友玩，後來自己比他還投入？","友達がやっているのを見て、自分のほうがハマった趣味はある？"]],"guest":[["Have you wanted to invite a friend to do something you normally enjoy alone?","你平常喜歡自己慢慢做的事，有想過找朋友一起做嗎？","普段一人で楽しむことを、友達と一緒にやりたいと思ったことはある？"],["What have you talked about so late that you still wanted to continue the next day?","有沒有一件你跟朋友聊到太晚，隔天還想接著聊的事？","友達と夜遅くまで話して、翌日も続きを話したかったことはある？"],["With an extra evening hour, would you do something you love or try something new?","如果晚上多一個小時，你會拿來做原本喜歡的事，還是試一樣新的？","夜に一時間増えたら、いつもの趣味をやる？ 新しいことを試す？"]]},
+   {"en":"Sleeping or zoning out","zh":"睡覺或放空","ja":"寝たり、ぼーっとしたりする","host":[["Are you more likely to sleep in or zone out in the afternoon?","你比較容易早上多睡一下，還是下午坐著坐著就放空？","朝つい寝すぎる？ 午後に座っているとぼーっとする？"],["Where do you lie down and never want to get up?","哪裡最容易讓你一躺下就不想起來？","どこに横になると起きたくなくなる？"],["What time is late enough to surprise you when you wake up on a day off?","假日醒來看到幾點，你會想說「也太晚了吧」？","休みの日、何時に起きたら「寝すぎた」と思う？"]],"guest":[["Do you put your alarm farther away or set several alarms?","你會讓第一個鬧鐘離床遠一點，還是直接多設幾個？","目覚ましをベッドから離す？ 何個もセットする？"],["Do you play music when you zone out or prefer silence?","你放空的時候會開音樂，還是想要完全安靜？","ぼーっとするとき、音楽をかける？ 静かなほうがいい？"],["Have you closed your eyes for a second and slept through a whole part of the day?","有沒有一次你本來只想閉眼一下，醒來卻已經換了時段？","少し目を閉じるつもりが、起きたら何時間も経っていたことはある？"]]},
+   {"en":"Getting ready to go out","zh":"每天出門前的準備","ja":"出かける前の身支度","host":[["What part of getting ready takes the longest?","出門前最花時間的是哪一步？","出かける準備で、一番時間がかかるのは？"],["With only five minutes left, what would you still make sure to do?","如果只剩五分鐘，哪件事你還是一定會做？","あと五分しかなくても、絶対にやることは？"],["What step would you like to skip but feel weird without?","有沒有一步你很想省掉，但省了就覺得哪裡怪怪的？","省きたいけど、省くと落ち着かない準備はある？"]],"guest":[["Have you picked clothes the night before and changed your mind in the morning?","你有沒有前一晚就挑好衣服，早上卻突然想換一套？","前の夜に服を選んだのに、朝になって着替えたくなったことはある？"],["At what point while getting ready do you end up scrolling without noticing?","準備出門時，有哪件事你會不知不覺開始滑手機？","支度中、どのタイミングでついスマホを見始める？"],["What would you prepare tonight to sleep ten minutes longer tomorrow?","如果明早要多睡十分鐘，你今晚會先準備什麼？","明日の朝十分長く寝るために、今夜何を準備する？"]]},
+   {"en":"Commuting or waiting for a ride","zh":"通勤或等車","ja":"通学やバス・電車を待つこと","host":[["What takes longest on the way to school: waiting, riding, or walking?","你上學最花時間的是等車、坐車，還是走路？","通学で一番時間がかかるのは、待つ、乗る、歩くのどれ？"],["What do you do if your ride is still fifteen minutes away?","車還要十五分鐘才來，你通常會做什麼？","バスや電車があと十五分来なかったら、何をする？"],["Is there a spot that tells you you're almost at school?","上學路上有沒有一個地方，一經過你就知道「快到了」？","通学途中、通ると「もうすぐ学校だ」と分かる場所はある？"]],"guest":[["If your bus pulls away as you arrive, do you wait or take another route?","走到站牌剛好看到車開走，你會等下一班，還是換條路？","バス停に着いた瞬間バスが出たら、次を待つ？ 別の行き方にする？"],["What song or kind of video do you often play on the way?","有哪首歌或哪種影片，你特別常在路上聽或看？","移動中によく聴く曲や見る動画はある？"],["If your commute were ten minutes shorter, would you arrive early or sleep longer?","如果通勤短十分鐘，你想早點到學校，還是多睡十分鐘？","通学が十分短くなったら、早く学校に着きたい？ その分寝たい？"]]}
+ ],
  jt:['How many hours do you use your phone a day?','What is trendy in Taiwan now?','How can we stop?'],
  tj:['What is trendy in Japan now?','Which app is popular in Japan?','Do you use your phone before sleeping?']},
-{en:'Do you talk to AI like you talk to your friends?',zh:'你會像跟朋友聊天一樣跟 AI 說話嗎？',ja:'友達と話すようにAIと話しますか？',
- o:['Yes, without noticing|會，不知不覺就會|はい、無意識に|thank you;please;like a friend|Do you say “thank you” to AI?',
-    'Yes, I share my feelings|會，跟它聊心事|はい、気持ちを話す|feelings;at night;it listens|Is AI a good listener?',
-    'Only for schoolwork|只問功課|勉強のときだけ|homework;English;translate|What schoolwork do you use AI for?',
-    'No, it is just a tool|不會，只是工具|いいえ、ただの道具|tool;search;fast|What is AI good at?',
-    'I rarely use AI|很少用 AI|ほとんど使わない|not allowed;not interested|Does your school allow AI?'],
+{en:"Do you talk to AI like you talk to your friends?",zh:"你會像跟朋友一樣和 AI 聊天嗎？",ja:"友達と話すようにAIと話す？",
+ o:[
+   {"en":"Yes, I talk to it like I talk to friends.","zh":"會，我會用跟朋友聊天的方式和它說話","ja":"友達に話すのと同じ感じで話す。","host":[["What do you talk about both with your friends and with AI?","有哪種平常也會跟朋友聊的事，你會拿去跟 AI 說？","友達ともAIとも話すことは何？"],["Do you joke with AI or try to stump it with questions?","你會跟 AI 開玩笑，還是比較常故意出題考它？","AIと冗談を言い合う？ わざと難しい問題を出す？"],["Has AI said anything so funny you wanted to send it to friends?","有沒有一句 AI 回得太好笑，你想傳給朋友？","友達に送りたくなるほど面白いAIの返事はあった？"]],"guest":[["Have you given your AI a name?","你有沒有幫 AI 取名字？","AIに名前をつけたことある？"],["Do you type “haha” like usual when you're having fun chatting with AI?","你跟它聊得開心的時候，會跟平常一樣打「哈哈」嗎？","AIとの会話が楽しいとき、普段みたいに「笑」って打つ？"],["When AI sends a long reply, do you read it all or keep talking about your own topic?","AI 回你一大段時，你會整段看完，還是照自己的話題繼續聊？","AIの返事が長いとき、全部読む？ そのまま自分の話を続ける？"]]},
+   {"en":"Sometimes, like when I'm bored or want to talk.","zh":"偶爾會，例如無聊或想找人說話時","ja":"暇なときや、誰かと話したいときはたまに話す。","host":[["When bored, do you ask AI for jokes, a game, or just a chat?","無聊時，你比較想叫 AI 講笑話、陪你玩，還是隨便聊？","暇なとき、AIに冗談を言ってもらう？ 一緒に遊ぶ？ 適当に話す？"],["Have you asked something really weird just to see how it replies?","你有沒有問過一個很奇怪的問題，只想看它怎麼回？","返事が気になって、変な質問をしたことはある？"],["When are you most likely to open AI on a whim?","哪個時候最容易讓你突然想打開 AI？","どんなとき、ふとAIを開きたくなる？"]],"guest":[["Have you asked something casually and gotten a super-serious reply?","有沒有一次你只是隨便問，它卻回得超認真？","適当に聞いただけなのに、すごく真面目に返されたことはある？"],["Would you play riddles with AI, or is it only fun with a real person?","猜謎這種遊戲你會找 AI 玩，還是一定要跟真人才好玩？","なぞなぞはAIとやる？ 人とやるほうが楽しい？"],["If AI doesn't get your joke, do you explain it or move on?","如果 AI 沒接到你的梗，你會解釋給它聽，還是直接換別的？","AIに冗談が通じなかったら、説明する？ 別の話にする？"]]},
+   {"en":"I used to, but I do it less now.","zh":"以前會，現在比較少","ja":"前は話していたけど、今はあまり話さない。","host":[["What did you usually talk to AI about before?","以前你比較常拿哪種話題找 AI 聊？","前はどんな話をAIとしていた？"],["Did you open AI to chat, or start chatting while asking something else?","你是特地打開來聊天，還是原本要問別的事，不小心聊起來？","話すために開いた？ 別の用事で聞いているうちに話し始めた？"],["What do you usually do now when you want someone to talk to?","現在想找人講話時，你通常會做什麼？","今、誰かと話したいときは何をする？"]],"guest":[["Is there a way you used to play with AI that seems funny now?","剛開始用 AI 時，有沒有一種玩法你現在想起來覺得很好笑？","AIを使い始めた頃の遊び方で、今思うと面白いものはある？"],["Do you still open the same AI? What do you use it for now?","你現在還會打開原來那個 AI 嗎？通常拿它做什麼？","今も同じAIを開く？ 普段は何に使う？"],["Is there an old AI chat you'd still want to reread?","有沒有一段以前的 AI 對話，你現在還會想翻出來看？","昔のAIとの会話で、今でも読み返したいものはある？"]]},
+   {"en":"No, I mostly use it for homework or other tasks.","zh":"不會，我主要用它做功課、解題或交辦事情","ja":"友達みたいには話さず、主に宿題や用事に使う。","host":[["What do you ask AI to help with most often?","你最常請 AI 幫你做哪件事？","AIに一番よく頼むことは何？"],["Have you worked out a problem and found that AI got it wrong?","有沒有一題你自己算過，結果發現 AI 算錯了？","自分で計算して、AIが間違っていたと分かった問題はある？"],["Do you usually ask for the answer or for a hint first?","你比較常叫它直接給答案，還是先給一個提示？","先に答えを聞く？ それともヒントをもらう？"]],"guest":[["What did you try with AI once and realize was much faster?","有哪件事用過一次 AI 後，你真的覺得快很多？","一度AIを使ったら、本当に早くなったと感じたことは何？"],["If AI's first answer looks off, do you ask it to redo it or check yourself?","如果 AI 第一個答案怪怪的，你會叫它重算，還是自己去查？","AIの最初の答えが変なら、やり直してもらう？ 自分で調べる？"],["What homework would you rather do yourself even though you could ask AI?","有哪一種功課你明明可以問 AI，卻寧可自己做？","AIに聞けるけど、自分でやりたい宿題はある？"]]},
+   {"en":"I chat with it, but about different things than with friends.","zh":"我會跟它聊，但聊的內容跟朋友不一樣","ja":"AIとも話すけど、友達とは話題が違う。","host":[["What would you discuss with AI but not much with friends?","有什麼話題你會拿去跟 AI 聊，但不太會拿去跟朋友聊？","AIとは話すけど、友達とはあまり話さない話題は何？"],["When you want to discuss something, do you sort it out with AI or message a friend first?","遇到想討論的事，你會先用 AI 整理，還是直接傳給朋友？","話し合いたいことは、まずAIと整理する？ すぐ友達に送る？"],["Is there an inside joke you'd never bother explaining to AI?","有沒有一個只有朋友懂的梗，你根本懶得解釋給 AI？","友達にしか通じなくて、AIに説明する気になれないネタはある？"]],"guest":[["Would you think of AI when you want someone to joke or vent with?","想找人一起吐槽時，你會想到 AI 嗎？","一緒にツッコんだり、愚痴を言ったりしたいとき、AIを思い浮かべる？"],["Looking for a new video, would you click an AI recommendation or a friend's first?","如果你想找一部新影片看，AI 推薦和朋友推薦，你會先點哪一個？","新しい動画を探すなら、AIと友達のおすすめ、どっちを先に見る？"],["What takes a long explanation to AI but only one sentence with a friend?","有沒有一件事你跟 AI 可以講得很仔細，跟朋友卻只要一句他就懂？","AIには詳しい説明が必要なのに、友達には一言で通じることはある？"]]},
+   {"en":"No, it doesn't feel like talking to a real person.","zh":"不會，跟它聊起來不像跟真人聊天","ja":"AIとは人と話すような感じにならない。","host":[["What kind of AI reply makes you think, “You didn't get it at all”?","AI 哪種回法最容易讓你想說「你根本沒聽懂」？","AIのどんな返事に「全然分かってない」と思う？"],["Which bugs you more: AI agreeing with everything or replying too long?","AI 一直同意你和 AI 回太長，你比較受不了哪一個？","AIが何でも同意するのと、返事が長すぎるの、どっちが苦手？"],["What is funny with friends but falls flat with AI?","有沒有一個話題跟朋友聊會很好笑，跟 AI 講卻完全沒那個感覺？","友達と話すと面白いのに、AI相手だと全然違う話題はある？"]],"guest":[["Is there a catchphrase that instantly sounds like AI to you?","AI 有沒有一句口頭禪，你一看到就認得出來？","見るだけでAIっぽいと分かる口ぐせはある？"],["Have you asked AI to sound more natural or be shorter? Did it change?","你有沒有叫過 AI 講短一點或自然一點？它真的有改嗎？","AIにもっと短く、自然に話してと頼んだことはある？ 本当に変わった？"],["How does a friend's “hahaha” feel different from a paragraph from AI?","朋友回你一句「哈哈哈」，和 AI 認真回一整段，你覺得差在哪？","友達の「笑」とAIの真面目な長文、どこが違うと感じる？"]]}
+ ],
  jt:['Which AI do you use?','What was the funniest answer AI gave you?','Can AI be a good friend?'],
  tj:['Can you use AI at school?','Do you talk to AI in Japanese or English?','Do you use AI differently at school and at home?']},
-{en:'Have you ever scolded someone younger than you or told them off for doing something wrong?',zh:'你有沒有罵過比你小的人，或糾正他做錯的事？',ja:'年下の人を叱ったり、注意したりしたことはありますか？',
- o:['Yes, for manners or habits|有，禮貌或習慣|はい、マナー・習慣|chopsticks;brother / sister;teach|What manners are important in your family?',
-    'Yes, for breaking rules|有，不守規定|はい、ルール違反|club;younger students;rules|Do you have younger members in your club?',
-    'Yes, for something dangerous|有，做危險的事|はい、危ないこと|road;be careful;worried|What did you say to them?',
-    'Yes, for not listening|有，不聽話|はい、言うことを聞かない|again and again;angry|Did they listen to you?',
-    'No, never|沒有過|いいえ、ない|kind;not my job|Who scolds you at home?'],
+{en:"Have you ever told off or corrected someone younger than you?",zh:"你有沒有罵過或糾正過比你小的人？",ja:"年下の人を叱ったり、注意したりしたことはある？",
+ o:[
+   {"en":"Yes, I've corrected a younger sibling or relative.","zh":"有，我有糾正過弟妹或年紀較小的親戚","ja":"弟や妹、年下の親戚に注意したことがある。","host":[["What have you reminded a younger sibling or relative to do? One example is fine.","你有提醒過弟妹或小親戚做什麼？講一件就好。","弟や妹、年下の親戚にどんなことを注意した？ 一つでいいよ。"],["If they took your stuff without asking, would you take it back or say something first?","如果對方沒問就拿你的東西，你會先把東西拿回來，還是先開口？","何も聞かずに物を持っていかれたら、先に取り返す？ 先に声をかける？"],["What were you told off for as a kid that you now remind others about?","有沒有一件事你小時候也常被念，現在反而換你提醒別人？","自分も子どもの頃よく注意されたのに、今は人に注意することはある？"]],"guest":[["What would you lend a sibling only if they asked first?","有沒有一樣東西你可以借給弟妹，但一定要先問？","弟や妹に貸してもいいけど、先に聞いてほしいものはある？"],["If a younger relative ignores you, do you repeat it or ask family for help?","如果年紀小的親戚不聽你說，你會再講一次，還是去找家人？","年下の親戚が聞いてくれなかったら、もう一回言う？ 家族を呼ぶ？"],["Has a younger sibling or relative ever corrected you instead?","弟妹或小親戚有沒有反過來糾正過你？","逆に弟や妹、年下の親戚に注意されたことはある？"]]},
+   {"en":"Yes, I've corrected a younger student or someone else younger than me.","zh":"有，我有糾正過學弟妹或其他比我小的人","ja":"後輩やほかの年下の人に注意したことがある。","host":[["What have you reminded someone younger about?","你提醒過年紀比你小的人哪一件事？","年下の人にどんなことを注意したことがある？"],["If they make a mistake in front of everyone, do you speak up then or tell them later in private?","如果對方在大家面前做錯，你會當場講，還是等旁邊沒人再講？","みんなの前で失敗したら、その場で言う？ 二人になってから言う？"],["Would you use the same tone with a younger student you know well and one you just met?","你對熟的學弟妹和剛認識的學弟妹，提醒時會用同一種口氣嗎？","仲のいい後輩と会ったばかりの後輩に注意するとき、同じ言い方をする？"]],"guest":[["In a group with someone younger, do you let them try first or show them first?","跟比你小的人同組，你會讓他先試，還是先示範一次？","年下の人と同じ班なら、先にやってもらう？ 自分が一度やって見せる？"],["Have you worked with someone younger who knew the task better than you?","有沒有一次跟年紀小的人一起做事，結果是對方比你還熟？","年下の人と一緒にやって、相手のほうが詳しかったことはある？"],["Is there something an older student told you that you say now too?","有沒有一句學長姐以前對你說過的話，你現在也會用？","先輩に言われた言葉で、今は自分も使うものはある？"]]},
+   {"en":"Yes, I've corrected kids while working or looking after them.","zh":"有，我在打工或帶小朋友時糾正過他們","ja":"バイトや子どもの相手をしているときに注意したことがある。","host":[["What did you say so often while looking after kids that it stuck with you?","帶小朋友時，有哪句話你會講到自己都記住了？","子どもの相手をするとき、何度も言って覚えてしまった言葉はある？"],["Has a kid ever made you laugh when you were about to correct them?","小朋友有沒有回過一句，讓你本來想提醒他，結果先笑出來？","注意しようとしたのに、子どもの返事で先に笑ったことはある？"],["Do you prefer playing with kids or teaching them to make things?","跟小朋友一起做事時，你比較喜歡帶他們玩，還是教他們做東西？","子どもと一緒なら、遊ぶのと何かを作るのを教えるの、どっちが好き？"]],"guest":[["What game you enjoy would you most like to play with kids?","你最想帶小朋友玩哪個自己也喜歡的遊戲？","自分も好きで、子どもと一緒にやりたい遊びは何？"],["If kids keep asking for one more round, do you agree or move to the next activity?","小朋友一直說再玩一次，你會答應，還是想辦法換下一個活動？","子どもが「もう一回」と言い続けたら、応じる？ 次の遊びに変える？"],["What did you think kids would find boring but they ended up loving?","有沒有一件你以為小朋友會覺得無聊，結果他們超喜歡？","子どもには退屈そうと思ったのに、すごく喜ばれたことはある？"]]},
+   {"en":"Yes, but I just reminded them kindly.","zh":"有，但我只是好好提醒，沒有罵人","ja":"あるけど、怒らずにやさしく注意しただけ。","host":[["How do you usually start when you remind someone younger?","提醒比你小的人時，你通常會用哪一句開頭？","年下の人に注意するとき、最初に何と言う？"],["If they don't get it, do you repeat it or show them?","如果對方聽不懂，你會再講一次，還是乾脆做給他看？","伝わらなかったら、もう一度言う？ やって見せる？"],["What small thing only needs one reminder?","有沒有一件小事，你覺得提醒一句就夠了？","一言声をかけるだけで十分だと思う小さなことはある？"]],"guest":[["Have you reminded someone with a joke that they got right away?","有沒有一次你用開玩笑的方式提醒，對方一下就懂了？","冗談っぽく注意したら、すぐ伝わったことはある？"],["If a kid keeps forgetting the same move, how would you help them remember?","如果小朋友一直忘記同一個動作，你會用什麼方法讓他記住？","子どもが同じ動作を何度も忘れたら、どうやって覚えてもらう？"],["If you got a game rule wrong, how would you want friends to tell you?","如果你自己把遊戲規則玩錯，你最希望朋友怎麼跟你說？","自分がゲームのルールを間違えたら、友達にどう言ってほしい？"]]},
+   {"en":"No, I'm usually the one who gets told off.","zh":"沒有，我才是常被罵的那個","ja":"ない。むしろ自分がよく注意される。","host":[["Which do you hear most: “Put your phone away,” “Go to bed,” or “Clean your room”?","「先收手機」「快去睡」「房間整理一下」，哪句你最常聽到？","「スマホしまって」「早く寝て」「部屋片づけて」、一番よく聞くのはどれ？"],["When family tells you to put your phone away, do you do it or say “Let me finish this”?","家人叫你收手機，你會馬上收，還是先說「這個看完」？","家族にスマホをしまってと言われたら、すぐしまう？ 「これだけ見てから」と言う？"],["What were you reminded about before that you now do on your own?","有沒有一件事你以前一直被提醒，現在沒人講也會自己做了？","前は何度も言われていたけど、今は言われなくてもやることはある？"]],"guest":[["Have you expected to get told off but your family laughed instead?","有沒有一次你以為要被念，家人看到你卻先笑了？","注意されると思ったのに、家族が先に笑ったことはある？"],["What's scarier: family raising their voice or quietly saying your full name?","家人提高音量跟安靜地叫你的全名，你比較怕哪一種？","家族が声を上げるのと、静かにフルネームを呼ぶの、どっちが怖い？"],["How would you remind a friend about a little thing you get told off for?","如果換你提醒朋友同一件小事，你會怎麼說？","自分がよく注意される小さなことで友達に声をかけるなら、何て言う？"]]},
+   {"en":"No, I usually let small things go.","zh":"沒有，小事我通常就算了","ja":"ない。小さなことなら大体気にしない。","host":[["What little thing would others point out that you just laugh off?","有什麼小事別人可能會念兩句，你通常會笑笑就算了？","他の人なら注意しそうだけど、自分は笑って流す小さなことは何？"],["If a younger player gets a rule wrong but everyone's having fun, would you stop the game?","年紀小的人玩錯規則，但大家還是玩得很開心，你會叫停嗎？","年下の人がルールを間違えても、みんなが楽しいなら止める？"],["What would you let go once but speak up about the third time?","有沒有哪件事一次沒關係，連續發生三次你就會開口？","一回なら気にしないけど、三回続いたら言うことはある？"]],"guest":[["If a kid knocks your things over, do you pick them up or ask the kid to help?","如果小朋友不小心碰倒你的東西，你會自己撿起來，還是叫他一起收？","子どもが物をぶつけて倒したら、自分で拾う？ 一緒に片づけてもらう？"],["What annoyed you as a kid that you laugh at now?","有沒有一件小時候會生氣的事，現在遇到你反而會笑？","子どもの頃は怒っていたけど、今なら笑えることはある？"],["What game would you let kids change the rules of if everyone has fun?","有哪個遊戲，你會願意讓小朋友自己改規則，只要大家玩得開心？","みんなが楽しいなら、子どもがルールを変えてもいい遊びは何？"]]},
+   {"en":"No, or hardly ever.","zh":"沒有，或幾乎沒有","ja":"ない、またはほとんどない。","host":[["Do you usually get chances to hang out with someone younger?","你平常有沒有機會跟比你小的人一起玩？","普段、年下の人と遊ぶ機会はある？"],["What game would you play with a kid if you only had ten minutes?","如果只有十分鐘，你會選一個什麼遊戲帶小朋友玩？","十分しかなかったら、子どもと何をして遊ぶ？"],["Has someone younger taught you something instead?","有沒有一件事，是比你小的人反過來教你的？","逆に年下の人に教えてもらったことはある？"]],"guest":[["If a kid wants to join your game, do you let them jump in or show them a round first?","有小朋友想加入你和朋友的遊戲，你會讓他直接加入，還是先玩一輪給他看？","子どもが遊びに入りたがったら、すぐ入れる？ 一回やって見せる？"],["What game or cartoon could you chat about with someone younger?","有什麼遊戲或卡通，你覺得跟年紀小的人也聊得起來？","年下の人とも話が合いそうなゲームやアニメは何？"],["What did you love doing with older kids when you were little?","你自己小時候，最喜歡年紀比你大的人帶你做什麼？","小さい頃、年上の人と何をするのが一番好きだった？"]]}
+ ],
  jt:['Do you have brothers or sisters?','Who scolds you most?','Do your parents teach you manners?'],
  tj:['Are chopstick manners important in Japan?','Are you strict with younger students in your club?','What manners are important in Japan?']}
 ];
@@ -444,17 +481,17 @@ const MORE_TJ=['Is it the same for your friends?','How do you say it in Japanese
    quiz = 聽力確認小測驗（第一個選項是正解，畫面上會打亂）。沒有資料的題目，日本同學當天自己選。 */
 const PRESET = {
  0:{
-  0:{pick:0,notes:'some schools;brown hair;natural hair certificate;stupid',line:'In some schools in Japan, students with naturally brown hair have to submit a natural hair certificate. I think this rule is stupid.',
+  0:{pick:2,notes:'some schools;brown hair;natural hair certificate;stupid',line:'In some schools in Japan, students with naturally brown hair have to submit a natural hair certificate. I think this rule is stupid.',
      quiz:['What do some students with brown hair have to do?','Show a “natural hair” certificate','Dye their hair black','Wear a hat','Cut their hair short']},
-  1:{pick:0,notes:'my father;When is your exam?;How was it?;again and again',line:'My father often asks when my school exam is and how it went. I have told him before, but I tell him again and again.',
+  1:{pick:2,notes:'my father;When is your exam?;How was it?;again and again',line:'My father often asks when my school exam is and how it went. I have told him before, but I tell him again and again.',
      quiz:['What does their father often ask?','When is your exam?','Did you eat dinner?','Where are you going?','Who is your friend?']},
-  2:{pick:0,notes:'March 3;Girls’ Day;parents make chirashi sushi;growth;happiness',line:'March 3 is Girls’ Day in Japan. Parents make chirashi sushi. On this day, we wish for girls’ growth and happiness.',
+  2:{pick:1,notes:'March 3;Girls’ Day;parents make chirashi sushi;growth;happiness',line:'March 3 is Girls’ Day in Japan. Parents make chirashi sushi. On this day, we wish for girls’ growth and happiness.',
      quiz:['What do parents make on Girls’ Day?','Chirashi sushi','Rice cakes','Mooncakes','Noodles']},
-  3:{pick:0,notes:'What is your blood type?;first meeting;type A;likes clean',line:'In Japan, people often ask, “What is your blood type?” Some people think type A people like to keep things clean. People often ask this when they first meet.',
+  3:{pick:5,notes:'What is your blood type?;first meeting;type A;likes clean',line:'In Japan, people often ask, “What is your blood type?” Some people think type A people like to keep things clean. People often ask this when they first meet.',
      quiz:['What do people think type A people like?','Keeping things clean','Being loud','Sleeping a lot','Playing sports']},
   5:{pick:0,notes:'idols;buy CDs;photos;handshake;same CD;mother: again?',line:'Some idols in Japan let fans take pictures or shake hands when they buy CDs. I bought several copies of the same CD. My mother asks, “Did you buy another CD?”',
      quiz:['Why did they buy the same CD many times?','To take photos or shake hands with idols','Their mother asked them to','It was cheap','For a friend']},
-  6:{pick:0,notes:'part-time job;only in vacation;classes in vacation;no time',line:'I want to try a part-time job. My school only allows it during vacations, but we still have classes during vacations, so I have no time.',
+  6:{pick:4,notes:'part-time job;only in vacation;classes in vacation;no time',line:'I want to try a part-time job. My school only allows it during vacations, but we still have classes during vacations, so I have no time.',
      quiz:['Why can’t they have a part-time job?','They have classes during vacations','Their parents say no','They are too young','There are no jobs nearby']},
   7:{pick:0,notes:'SNS;much time;trendy things in Japan',line:'I spend a lot of time on social media. That is how I know many trendy things in Japan.',
      quiz:['What do they learn from social media?','Trendy things in Japan','English words','Cooking','News about Taiwan']},
@@ -488,9 +525,9 @@ const seedOf=id=>+id.slice(1);           // 選項順序也和同號房間一樣
 
 /* ===== 工具 ===== */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function opt(q,i){const a=(i<5?Q[q].o[i]:EXTRA[i-5]).split('|');return{en:a[0],zh:a[1],ja:a[2],w:a[3].split(';'),ask:a[4]}}
+function opt(q,i){return Q[q].o[i]}
 function shuffle(arr,seed){const a=arr.slice();let x=seed%2147483647||7;for(let i=a.length-1;i>0;i--){x=(x*16807)%2147483647;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const order=(r,q)=>shuffle([0,1,2,3,4],seedOf(r)*7919+(q+1)*104729).concat([5,6]);
+const order=(r,q)=>shuffle(Q[q].o.map((_,i)=>i),seedOf(r)*7919+(q+1)*104729);
 const L=i=>String.fromCharCode(65+i);
 const studentName=(i,r=room)=>rooms[r]?.seats?.['s'+i]?.name||'TW'+(i+1);
 const tw=(i,r=room)=>esc((role==='host'&&calledNames.get(nameKey(rooms[r]?.seats?.['s'+i]?.d,r)))||studentName(i,r));
@@ -531,12 +568,12 @@ function rosterKey(s){
  return JSON.stringify(present(s).map(i=>[s.seats['s'+i].d,studentName(i)]));
 }
 
-function S(r=room){const s=rooms[r]||{};const seats=s.seats||{};return{seats,live:!!s.live,q:s.q??-1,p:s.p||0,hp:s.hp??-1,hg:s.hg??-1,pk:s.pk||{},gs:s.gs||{},help:s.help||{},rt:s.rt??-1,rtok:s.rtok||'',qzOn:!!s.qzOn,qz:s.qz||{},fc:s.fc??-1,am:s.am||'',sh:s.sh||{},turn:s.turn||0,card:s.card||'',used:s.used||{},rounds:s.rounds||0,done:s.done||{},tv:s.tv||{},und:s.und||{},ex:s.ex??'',eo:s.eo??-1,ao:s.ao??-1,aqi:s.aqi??-1,asked:s.asked||{},tq:s.tq||{},tqa:s.tqa??-1,tqd:s.tqd||{}}}
+function S(r=room){const s=rooms[r]||{};const seats=s.seats||{};return{seats,live:!!s.live,round:s.roundId||null,q:s.roundId?(s.q??-1):-1,p:s.p||0,hp:s.hp??-1,hg:s.hg??-1,pk:s.pk||{},gs:s.gs||{},help:s.help||{},rt:s.rt??-1,rtok:s.rtok||'',qzOn:!!s.qzOn,qz:s.qz||{},fc:s.fc??-1,am:s.am||'',sh:s.sh||{},turn:s.turn||0,card:s.card||'',used:s.used||{},rounds:s.rounds||0,done:s.done||{},tv:s.tv||{},und:s.und||{},ex:s.ex??'',eo:s.eo??-1,ao:s.ao??-1,aqi:s.aqi??-1,askEvent:s.askEvent||'',asked:s.asked||{},aw:s.aw??-1,spoke:s.spoke||{},asker:s.asker??-1,didAsk:s.didAsk||{},helpEvent:s.helpEvent||'',tq:s.tq||{},tqa:s.tqa??-1,tqd:s.tqd||{}}}
 function setPath(obj,path,val){const k=path.split('/');let o=obj;for(let i=0;i<k.length-1;i++){if(typeof o[k[i]]!=='object'||o[k[i]]===null)o[k[i]]={};o=o[k[i]]}if(val===null)delete o[k.at(-1)];else o[k.at(-1)]=val}
 function fresh(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return rooms}}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(rooms))}catch(e){}render()}
 function upd(obj,r=room){
- if(db){const o={};for(const k in obj)o[`${BASE}/rooms/${r}/${k}`]=obj[k];db.ref().update(o);return}
+ if(db){const o={};for(const k in obj)o[`${BASE}/rooms/${r}/${k}`]=obj[k];return db.ref().update(o)}
  rooms=fresh();   // 先讀最新資料再修改，避免多個分頁互相覆蓋
  for(const k in obj)setPath(rooms,`${r}/${k}`,obj[k]);
  saveLocal();
@@ -594,24 +631,73 @@ function go(r,ro){
 
 /* ===== 計算 ===== */
 function present(s){return Object.keys(s.seats).filter(k=>s.seats[k]).map(k=>+k.slice(1)).sort((a,b)=>a-b)}
-function majority(s){const c={};present(s).forEach(i=>{const v=s.pk['s'+i];if(v!=null)c[v]=(c[v]||0)+1});const m=Math.max(0,...Object.values(c));return m?Object.keys(c).filter(k=>c[k]===m).map(Number):[]}
-function shareOrder(s){return present(s).sort((a,b)=>Number(s.pk['s'+a]===s.hp)-Number(s.pk['s'+b]===s.hp))}
+function majority(s){const c={};present(s).forEach(i=>{for(const v of picks(s,i))c[v]=(c[v]||0)+1});const m=Math.max(0,...Object.values(c));return m?Object.keys(c).filter(k=>c[k]===m).map(Number):[]}
+function shareOrder(s){const hp=hostPicks(s);return present(s).sort((a,b)=>Number(picks(s,a).some(v=>hp.includes(v)))-Number(picks(s,b).some(v=>hp.includes(v))))}
 function quizOf(r,q){const p=preset(r,q);if(!p||!p.quiz)return null;const opts=shuffle([0,1,2,3],(seedOf(r)+3)*31+q*17);return{q:p.quiz[0],o:opts.map(i=>p.quiz[i+1]),a:opts.indexOf(0)}}
+
+/* ===== 作答與送出 ===== */
+const answerDrafts=new Map(), hostDrafts=new Map(), pendingAnswers=new Set();
+const asList=v=>Array.isArray(v)?v.filter(n=>Number.isInteger(n)&&n>=0):Number.isInteger(v)&&v>=0?[v]:[];
+const picks=(s,i)=>{const answer=s.pk['s'+i];return asList(answer)};
+const hostPicks=s=>asList(s.hp);
+const guessPicks=(s,i)=>asList(s.gs['s'+i]);
+const hostDraftKey=s=>JSON.stringify([room,s.round,s.q,'host']);
+const answerKey=(s,i)=>JSON.stringify([room,s.round,s.q,s.p===4?'guess':'answer',s.seats['s'+i]?.d]);
+const choiceDraft=(s)=>answerDrafts.get(answerKey(s,me))||[];
+function answerField(s){
+ if(s.q<0)return;
+ if(s.p===4)return 'gs';
+ if(s.p===1||s.p===2||s.p===3)return 'pk';
+}
+function submitChoice(s,values){
+ const field=answerField(s), seat='s'+me, key=answerKey(s,me);
+ if(role!=='tw'||me<0||!field||s[field][seat]!=null||pendingAnswers.has(key)||!values.length)return;
+ pendingAnswers.add(key);
+ const request=upd({[field+'/'+seat]:values});
+ Promise.resolve(request).then(()=>{
+   pendingAnswers.delete(key);answerDrafts.delete(key);render();
+ },()=>{
+   pendingAnswers.delete(key);render();
+   toast(T('送出失敗，請再試一次','送信できませんでした。もう一度試してね。','Could not submit. Please try again.'));
+ });
+ if(request)render();
+}
 
 /* ===== 動作 ===== */
 const ACT={
  go:a=>{const[r,ro]=a.split(',');go(r,ro)},
  kick:a=>{const[r,i]=a.split(',');const s=S(r);
-   const o={};['seats','pk','gs','qz','sh','help'].forEach(k=>o[`${k}/s${i}`]=null);if(s.rt===+i)o.rt=-1;if(s.fc===+i)o.fc=-1;upd(o,r)},
+   const o={};['seats','pk','gs','qz','sh','help','spoke','didAsk'].forEach(k=>o[`${k}/s${i}`]=null);if(s.rt===+i)o.rt=-1;if(s.fc===+i)o.fc=-1;if(s.aw===+i)o.aw=-1;if(s.asker===+i)o.asker=-1;upd(o,r)},
  live:()=>upd({live:true}),
- start:a=>{if(role==='host'&&confirmedNames.get(room)!==rosterKey(S()))return;const q=+a,p=preset(room,q);upd({tq:null,tqa:-1,tqd:null,tv:null,und:null,ex:'',eo:-1,ao:-1,aqi:-1,asked:null,q,p:1,hp:p?p.pick:-1,hg:-1,pk:null,gs:null,help:null,rt:-1,rtok:'',qzOn:false,qz:null,fc:-1,am:'',sh:null,turn:0,card:'',used:null,rounds:0})},
- hpick:a=>upd({hp:+a}),
+ start:a=>{if(role==='host'&&confirmedNames.get(room)!==rosterKey(S()))return;const q=+a;upd({roundId:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),tq:null,tqa:-1,tqd:null,tv:null,und:null,ex:'',eo:-1,ao:-1,aqi:-1,aw:-1,spoke:null,asker:-1,didAsk:null,asked:null,q,p:1,hp:-1,hg:-1,pk:null,gs:null,help:null,rt:-1,rtok:'',qzOn:false,qz:null,fc:-1,am:'',sh:null,turn:0,card:'',used:null,rounds:0})},
+ hpick:a=>{
+   const s=S(), i=+a;
+   if(role!=='host'||!opt(s.q,i)||hostPicks(s).length)return;
+   const key=hostDraftKey(s), selected=hostDrafts.get(key)||[];
+   hostDrafts.set(key, selected.includes(i)?selected.filter(v=>v!==i):[...selected,i]);
+   render();
+ },
+ hconfirm:()=>{
+   const s=S(), key=hostDraftKey(s), selected=hostDrafts.get(key)||[];
+   if(role!=='host'||hostPicks(s).length||!selected.length)return;
+   hostDrafts.delete(key);
+   upd({hp:selected});
+ },
  hguess:a=>upd({hg:+a}),
-  pick:a=>{const s=S();upd({[(s.p===1||s.p===2||s.p===3?'pk/s':'gs/s')+me]:+a})},   // 選擇階段選答案；猜答案階段才寫入猜測
-  next:()=>{const s=S();if(s.p===1&&(s.hp<0||stillChoosing(s).length))return;let p=s.p+1;if(p===3)p=4;upd({p,ao:-1,aqi:-1,eo:-1})},
- back:()=>{const s=S();if(s.p<=1)return;let p=s.p-1;if(p===3)p=2;upd({p,ao:-1,aqi:-1,eo:-1})},
- goto:a=>upd({p:+a,ao:-1,aqi:-1,eo:-1}),
- sig:a=>{lastCheck=a;upd({['help/s'+me]:a})},
+ pick:a=>{
+   const s=S(), field=answerField(s), i=+a, seat='s'+me, key=answerKey(s,me);
+   if(role!=='tw'||me<0||!field||!opt(s.q,i)||pendingAnswers.has(key))return;
+   if(s[field][seat]!=null)return;
+   const selected=choiceDraft(s);
+   answerDrafts.set(key,selected.includes(i)?selected.filter(v=>v!==i):[...selected,i]);
+   render();
+ },
+ submitAnswer:()=>{const s=S(),field=answerField(s),seat='s'+me;if(!field||s[field][seat]!=null)return;submitChoice(s,choiceDraft(s))},
+  next:()=>{const s=S();if(s.p===1&&(!hostPicks(s).length||stillChoosing(s).length))return;if(s.p===4&&stillGuessing(s).length)return;let p=s.p+1;if(p===3)p=4;const o={p,ao:-1,aqi:-1,eo:-1,aw:-1};if(p===6){o.asker=-1;o.didAsk=null}upd(o)},
+ back:()=>{const s=S();if(s.p<=1)return;let p=s.p-1;if(p===3)p=2;upd({p,ao:-1,aqi:-1,eo:-1,aw:-1})},
+ goto:a=>upd({p:+a,ao:-1,aqi:-1,eo:-1,aw:-1}),
+ sig:a=>{if(role!=='tw'||me<0||!SIG[a])return;const s=S();lastCheck=s.help['s'+me]===a?null:a;upd(s.help['s'+me]===a?{['help/s'+me]:null}:{['help/s'+me]:a,helpEvent:Date.now().toString(36)})},
+ hsig:a=>{if(role!=='host'||!SIG[a])return;const s=S();upd(s.help.host===a?{['help/host']:null}:{['help/host']:a,helpEvent:Date.now().toString(36)})},
  clearSig:()=>upd({help:null}),
  retell:()=>{const s=S();const on=present(s).filter(i=>online(s,i));const ids=(on.length?on:present(s)).filter(i=>i!==s.rt);const pick=ids[Math.floor(Math.random()*ids.length)]??present(s)[0]??-1;upd({rt:pick,rtok:''})},
  rtok:a=>upd({rtok:a}),
@@ -622,7 +708,7 @@ const ACT={
  draw:()=>{const s=S();const host=s.turn%(present(s).length+1)===0;const deck=host?Q[s.q].jt.concat(MORE_JT):Q[s.q].tj.concat(MORE_TJ);const pref=host?'j':'t';
    let i=deck.findIndex((_,k)=>!s.used[pref+k]);if(i<0)i=Math.floor(Math.random()*deck.length);upd({card:deck[i],['used/'+pref+i]:true})},
  pass:()=>{const s=S();upd({turn:(s.turn+1)%(present(s).length+1),card:'',rounds:s.rounds+1})},
- finish:()=>{const s=S();upd({['done/q'+s.q]:true,q:-1,p:0,tv:null})},
+ finish:()=>{const s=S();upd({['done/q'+s.q]:true,q:-1,p:0,tv:null,ao:-1,aqi:-1,aw:-1,spoke:null,asker:-1,didAsk:null})},
  reset:a=>{wipe([a]);toast(`已重置 ${roomName(a)}`)},
  resetGroup:a=>{const ids=a==='main'?MAIN:a==='backup'?BACKUP:a==='test'?TEST:ALL;const nm={main:'所有正式房間 Room 1–6',backup:'所有備用房間 Backup 1–6',test:'所有測試房間 Test 1–6',all:'全部房間（正式＋備用＋測試）'}[a];
    wipe(ids);toast(`已重置${nm}`)},
@@ -766,10 +852,9 @@ ACT.sim=()=>{autoSim=!autoSim;render()};
 function simulate(){
  if(!autoSim)return;const s=S();if(!s.live||s.q<0)return;
  personas.forEach((p,idx)=>{if(p.role!=='tw'||p.me<0||idx<2)return;const k='s'+p.me;
-  const rnd=()=>order(room,s.q)[Math.floor(Math.random()*7)];
-  if(s.p===1&&s.pk[k]==null)setTimeout(()=>withPersona(p,()=>{if(S().p===1&&S().pk[k]==null)ACT.pick(rnd())}),400+idx*250);
-  if(s.p===6&&s.aqi<0&&idx===2)setTimeout(()=>withPersona(p,()=>{if(S().p===6&&S().aqi<0)ACT.jq(Math.floor(Math.random()*6))}),500);
-  if(s.p===4&&s.gs[k]==null)setTimeout(()=>withPersona(p,()=>{if(S().p===4&&S().gs[k]==null)ACT.pick(Math.random()<.5&&S().hp>=0?S().hp:rnd())}),400+idx*250);
+  const rnd=()=>order(room,s.q)[Math.floor(Math.random()*Q[s.q].o.length)];
+  if(s.p===1&&s.pk[k]==null)setTimeout(()=>withPersona(p,()=>{if(S().round===s.round&&S().p===1&&S().pk[k]==null)submitChoice(S(),[rnd()])}),400+idx*250);
+  if(s.p===4&&s.gs[k]==null)setTimeout(()=>withPersona(p,()=>{const now=S(),hp=hostPicks(now);if(now.round===s.round&&now.p===4&&now.gs[k]==null)submitChoice(now,[Math.random()<.5&&hp.length?hp[0]:rnd()])}),400+idx*250);
  });
 }
 ACT.addPane=()=>{const n=personas.filter(p=>p.role==='tw').length+1;personas.push(newTw(n));render()};
@@ -1343,7 +1428,7 @@ function roomInner(){
  if(s.q<0)return h+topicPick(s,host)+'</section>';
  const q=Q[s.q];
  h+=`<div class="tag">Topic ${s.q+1}</div><h2 class="E">${esc(q.en)}</h2><p class="muted qsub">${T(esc(q.zh),esc(q.ja))}</p></section>`;
- h+=`<section class="panel">${[null,p1,pAsk,pAsk,p2,p3,pTq][s.p]?.(s,q,host)??''}</section>`;
+ h+=`<section class="panel">${host?hostHelpBox():''}${[null,p1,pAsk,pAsk,p2,p3,pTq][s.p]?.(s,q,host)??''}${helpPopup(s,host)}</section>`;
  if(host)h+=`<div class="bar endbar">${B(T('← 上一步','← 前へ','← Back'),'back','','leave',s.p<=1)}${B(T('⏹ 隨時可以結束這題，選下一題','⏹ いつでもこの話題を終えて次へ','⏹ End this topic anytime'),'finish','','leave',false,'再按一次確認結束 / もう一度押して終了')}<small class="muted">${T('台灣同學不會知道你跳過了哪些部分。','どこを飛ばしたかは台湾のみんなには分かりません。','The Taiwanese students won’t know what you skipped.')}</small></div>`;
  return h;
 }
@@ -1383,13 +1468,55 @@ function topicPick(s,host){
   ${SCROLL()}${chips(['I want to talk about number ___ .','Number ___ looks fun!','How about number ___ ?','Me too!','I don’t mind. Let’s go in order.'],'blank')}`;
  return h+`<div class="topics">${Q.map(card).join('')}</div>`;
 }
-function optGrid(s,act,sel,host,mark){
- return `<div class="grid">${order(room,s.q).map((i,k)=>{const o=opt(s.q,i);return B(`<strong>${L(k)}. <span class="E">${esc(o.en)}</span></strong><small class="tri3 sub">${T(esc(o.zh),esc(o.ja))}</small>`,act,i,`opt ${sel===i?'active':''} ${mark===i?'right':''}`)}).join('')}</div>`;
+function optGrid(s,act,sel,host,mark,locked=false){
+ return `<div class="grid">${order(room,s.q).map((i,k)=>{const o=opt(s.q,i);return B(`<strong>${L(k)}. <span class="E">${esc(o.en)}</span></strong><small class="tri3 sub">${T(esc(o.zh),esc(o.ja))}</small>`,act,i,`opt ${(Array.isArray(sel)?sel.includes(i):sel===i)?'active':''} ${mark===i?'right':''}`,locked)}).join('')}</div>`;
 }
 const label=(s,i)=>i<0||i==null?'—':opt(s.q,i).en;
 const status=(s,obj)=>present(s).map(i=>`${tw(i)} ${obj['s'+i]!=null?'<span class="ok">✓</span>':online(s,i)?'…':'<span class="muted">(off)</span>'}`).join('　');
 const stillChoosing=s=>present(s).filter(i=>s.pk['s'+i]==null);
-const choseTxt=v=>v!=null?T('✓ 已選。主持人換下一步之前都可以改。','✓ 選びました。次に進むまで変更できます。','✓ Chosen. You can change it until the host moves on.'):T('請選一個。','一つ選んでください。','Please choose one.');
+const stillGuessing=s=>present(s).filter(i=>s.gs['s'+i]==null);
+function answerForm(s,guess=false){
+ if(guess){
+  const locked=s.gs['s'+me]!=null;
+  const pending=pendingAnswers.has(answerKey(s,me));
+  const selection=locked?guessPicks(s,me):choiceDraft(s);
+  return `<div class="callout">${T('選好之後，請按下面的「確認答案」。都按了確認，主持人才會揭曉。','選んだら下の「確認」を押してね。全員が押すと、答え合わせが始まります。','After you choose, press Confirm. The host reveals the answer only after every person confirms.')}</div>
+  <p>${T('可以選一個或多個。再點一次可以取消。','一つでも複数でも選べる。もう一度タップで取り消せる。','You can choose more than one. Tap again to undo.')}</p>
+  ${optGrid(s,'pick',selection,false,undefined,locked||pending)}
+  <div class="bar" style="margin-top:12px">${locked?`<p class="ok">${T('✓ 已按確認','✓ 確認しました','✓ Confirmed')}</p>`:
+  B(pending?T('確認中…','確認中…','Confirming…'):T('確認答案','確認する','Confirm'),'submitAnswer','','primary',pending||!selection.length)}</div>`;
+ }
+ const confirmed=picks(s,me).length>0;
+ const selection=confirmed?picks(s,me):choiceDraft(s);
+ const pending=pendingAnswers.has(answerKey(s,me));
+ return `<div class="callout">${T('選好之後，請按下面的「確認答案」。都按了確認，主持人才看得到「大家都選好了」。','選んだら下の「確認」を押してね。全員が押すと、司会に「みんな選んだ」が出る。','After you choose, press Confirm. The host sees “Everyone chose” only after every person confirms.')}</div>
+ <p>${T('可以選一個或多個。再點一次可以取消。','一つでも複数でも選べる。もう一度タップで取り消せる。','You can choose more than one. Tap again to undo.')}</p>
+ ${optGrid(s,'pick',selection,false,undefined,confirmed||pending)}
+ <div class="bar" style="margin-top:12px">${confirmed?`<p class="ok">${T('✓ 已按確認','✓ 確認しました','✓ Confirmed')}</p>`:
+ B(pending?T('確認中…','確認中…','Confirming…'):T('確認答案','確認する','Confirm'),'submitAnswer','','primary',pending||!selection.length)}</div>`;
+}
+function speakName(i,r=room){
+ if(i<0||i==null)return '';
+ return (role==='host'&&calledNames.get(nameKey(rooms[r]?.seats?.['s'+i]?.d,r)))||studentName(i,r);
+}
+function firstPick(s,i){
+ const mine=picks(s,i);
+ return order(room,s.q).find(k=>mine.includes(k))??(mine[0]??-1);
+}
+function unasked(s){return present(s).filter(i=>s.pk['s'+i]!=null&&!s.spoke['s'+i])}
+function personOn(s,option){
+ const people=present(s).filter(k=>picks(s,k).includes(option));
+ return people.find(k=>!s.spoke['s'+k])??people[0]??-1;
+}
+function currentAsker(s){
+ if(present(s).includes(s.asker)&&!s.didAsk['s'+s.asker])return s.asker;
+ return present(s).find(i=>!s.didAsk['s'+i])??-1;
+}
+function askLine(name,en,zh,ja,n){
+ const pre=n?n+'. ':'';
+ const who=name?esc(name)+', ':'';
+ return `<b>${pre}${who}<span class="E">${esc(en)}</span></b>${TL((name?esc(name)+'，':'')+esc(zh||''),(name?esc(name)+'、':'')+esc(ja||''))}`;
+}
 
 /* 2 追問（新）：日本同學看到大家的答案，點選項 → 彈出追問視窗 */
 /* 追問題目：每個選項 3 題，分三種 —— 📖 說經驗、💭 想像、🤔 想法（格式：題號-選項|類型|英|中|日） */
@@ -1821,22 +1948,43 @@ const EX=(()=>{const m={};`0|e|Which school rule do you think is good? Why?|你�
 9|d|What do you do when a younger student asks you for help?|學弟妹找你幫忙時，你會怎麼做？|後輩に助けを求められたら、どうしますか？`.split('\n').forEach(l=>{const p=l.split('|');if(p.length===5)(m[p[0]]=m[p[0]]||[]).push([p[2],p[3],p[4],p[1]])});return m})();
 function fuq(q,i){return (FU[(i>=5?'x':q)+'-'+i]||[]).filter(f=>f[3]!=='me')}
 function fume(q,i){return (FU[(i>=5?'x':q)+'-'+i]||[]).find(f=>f[3]==='me')}
-ACT.aopen=a=>upd({ao:+a,aqi:-1});
-ACT.aq=a=>{const s=S(),i=+a;if((s.p===2||s.p===3)&&s.ao>=0&&hostQuestions(s,s.ao)[i])upd({aqi:i,['asked/o'+s.ao]:true})};
-ACT.anav=a=>{const s=S();upd({['asked/o'+s.ao]:true,ao:+a,aqi:0})};
-ACT.aclose=()=>upd({ao:-1,aqi:-1});
-
-function askQuestions(s,i){
- const questions=fuq(s.q,i);
- if(i===5&&!present(s).some(k=>s.pk['s'+k]===i)){
-  return [
-   ['Did anyone think of an answer that wasn’t on the list?','剛才有沒有人想到選項上沒有的答案？','選択肢にない答えを思いついた人はいますか？'],
-   ...questions.slice(1)
-  ];
- }
- return questions;
+function peopleOn(s,option){return present(s).filter(k=>picks(s,k).includes(option))}
+function namedSeat(s,option){
+ const ws=peopleOn(s,option);
+ if(ws.includes(s.aw))return s.aw;
+ return ws.length===1?ws[0]:-1;
 }
-function hostQuestions(s,i){return askQuestions(s,i).concat(extendedQuestions(s.q,i))}
+ACT.aopen=a=>{const s=S(),i=+a,ws=peopleOn(s,i);upd({ao:i,aqi:-1,aw:ws.length===1?ws[0]:-1})};
+ACT.awho=a=>{const s=S(),i=+a;if(s.ao<0||!peopleOn(s,s.ao).includes(i))return;upd({aw:i,aqi:-1})};
+ACT.aq=a=>{
+ const s=S(),i=+a;
+ if(!((s.p===2||s.p===3)&&s.ao>=0&&hostQuestions(s,s.ao)[i]))return;
+ const aw=namedSeat(s,s.ao);
+ if(aw<0)return;
+ upd({aqi:i,aw,askEvent:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),['asked/o'+s.ao]:true,['spoke/s'+aw]:true});
+};
+ACT.anav=a=>{const s=S();upd({['asked/o'+s.ao]:true,ao:+a,aqi:0})};
+ACT.aclose=()=>upd({ao:-1,aqi:-1,aw:-1});
+ACT.anext=()=>{
+ const s=S();
+ const aw=s.ao>=0&&peopleOn(s,s.ao).includes(s.aw)?s.aw:-1;
+ const spoke={...s.spoke};
+ if(aw>=0)spoke['s'+aw]=true;
+ const left=s.ao>=0?peopleOn(s,s.ao).filter(i=>!spoke['s'+i]):[];
+ const patch={aqi:-1};
+ if(aw>=0)patch['spoke/s'+aw]=true;
+ if(!left.length){patch.ao=-1;patch.aw=-1}
+ else patch.aw=left.length===1?left[0]:-1;
+ upd(patch);
+};
+ACT.askQuiet=()=>{
+ const s=S(),nxt=unasked(s)[0];
+ if(nxt==null)return;
+ upd({ao:firstPick(s,nxt),aw:nxt,aqi:-1});
+};
+
+function hostQuestions(s,i){return opt(s.q,i)?.host||[]}
+
 /* 個別題目的回答開頭（句型規則配不準的題目） */
 const ANS_OV={"Do you have younger brothers or sisters?": [["Yes, I have a younger ___ .", "有，我有一個＿＿。", "はい、＿＿がいます。"], ["No, I don’t.", "沒有。", "いいえ、いません。"]], "Do you have a lucky food or a lucky item? What is it?": [["Yes. It’s ___ .", "有，是＿＿。", "はい、＿＿です。"], ["No, I don’t. But ___ .", "沒有，不過＿＿。", "いいえ。でも＿＿。"]], "Do you study better alone or with friends?": [["I study better ___ .", "我＿＿讀書比較有效。", "＿＿のほうが集中できます。"], "Because ___ ."], "Do you play alone or with friends?": [["I usually play ___ .", "我通常＿＿玩。", "普段は＿＿遊びます。"]], "Do you listen more to friends or to adults?": [["I listen more to ___ .", "我比較會聽＿＿的話。", "＿＿の話をよく聞きます。"], "Because ___ ."], "Would you like to try it someday? Why?": [["Yes, because ___ .", "想，因為＿＿。", "はい、＿＿からです。"], ["Not really. ___ .", "不太想，＿＿。", "あまり。＿＿。"]], "Which subject does that teacher teach?": [["They teach ___ .", "他教＿＿。", "＿＿の先生です。"]], "Which class is the easiest to understand?": [["___ is the easiest.", "＿＿最好懂。", "＿＿が一番わかりやすいです。"], "Because ___ ."], "Which subject gives the most homework?": [["___ gives the most homework.", "＿＿的作業最多。", "＿＿の宿題が一番多いです。"]], "Which anime do you like?": [["I like ___ .", "我喜歡＿＿。", "＿＿が好きです。"]], "Which anime would you recommend to me?": [["I recommend ___ .", "我推薦＿＿。", "＿＿がおすすめです。"], ["It’s about ___ .", "內容是＿＿。", "＿＿の話です。"]], "What series would you recommend to me?": [["I recommend ___ .", "我推薦＿＿。", "＿＿がおすすめです。"], ["It’s about ___ .", "內容是＿＿。", "＿＿の話です。"]], "Which country do you want to visit? Why?": [["I want to visit ___ .", "我想去＿＿。", "＿＿に行きたいです。"], "Because ___ ."], "Which competition or event do you remember most? How did you feel?": [["I remember ___ .", "我最記得＿＿。", "＿＿をよく覚えています。"], ["I felt ___ .", "我覺得＿＿。", "＿＿と感じました。"]], "Which app do you use most?": [["I use ___ the most.", "我最常用＿＿。", "＿＿を一番使います。"]], "Which AI do you use?": [["I use ___ .", "我用＿＿。", "＿＿を使っています。"]], "Which subject do you use AI for?": [["I use it for ___ .", "我用在＿＿。", "＿＿に使います。"]], "What kind of short videos do you watch?": [["I watch ___ videos.", "我看＿＿的影片。", "＿＿の動画を見ます。"]], "What kind of video makes you stop scrolling?": [["Videos about ___ .", "跟＿＿有關的影片。", "＿＿の動画です。"]], "If you had a barbecue last year, who did you cook with?": [["I cooked with ___ .", "我跟＿＿一起烤。", "＿＿と一緒に焼きました。"], ["I didn’t have one. ___ .", "我去年沒烤肉，＿＿。", "去年はしませんでした。＿＿。"]], "If plans change while you’re out, how do you let someone at home know?": [["I usually ___ .", "我通常會＿＿。", "普段は＿＿します。"]], "If your family asks who you’re going out with, what do you usually tell them about your plans?": [["I tell them ___ .", "我會跟他們說＿＿。", "＿＿と伝えます。"]], "If I joined you for the Moon Festival, what should I try first?": [["You should try ___ .", "你應該先試試＿＿。", "まず＿＿を試してみて。"]], "If I joined your game for the first time, what should I learn first?": [["You should learn ___ first.", "你應該先學＿＿。", "まず＿＿を覚えるといいよ。"]], "If we went to a drink shop after school, what would you order for me?": [["I’d order ___ for you.", "我會幫你點＿＿。", "＿＿を頼んであげます。"]], "In your family, who taught you the most about manners?": [["My ___ taught me.", "是我＿＿教我的。", "＿＿が教えてくれました。"]], "What job do you want in the future? Do you think AI can do it too?": [["I want to be ___ .", "我想當＿＿。", "＿＿になりたいです。"], ["I think AI can / can’t ___ .", "我覺得 AI 可以／不能＿＿。", "AIは＿＿できる／できないと思います。"]], "What game do you play now?": [["I’m playing ___ .", "我在玩＿＿。", "＿＿をしています。"]], "What game do you play these days?": [["I’m playing ___ .", "我在玩＿＿。", "＿＿をしています。"]], "What are you watching now?": [["I’m watching ___ .", "我在看＿＿。", "＿＿を見ています。"]], "What do you want to learn?": [["I want to learn ___ .", "我想學＿＿。", "＿＿を習いたいです。"]], "What job do you want to try?": [["I want to try ___ .", "我想試試＿＿。", "＿＿をやってみたいです。"]]};
 function answerStarters(question){
@@ -1860,41 +2008,67 @@ function answerStarters(question){
  if(has(/^how do you\b|^what do you usually\b/))return [['I usually ___ .','我通常會＿＿。','普段は＿＿します。']];
  return [['For me, ___ .','對我來說，＿＿。','私の場合は＿＿。'],['For example, ___ .','例如＿＿。','例えば＿＿。']];
 }
+const dismissedHostQuestions=new Map();
+const hostQuestionViewer=s=>JSON.stringify([room,s.seats['s'+me]?.d,me]);
+const hostQuestionKey=s=>JSON.stringify([s.round,s.q,s.ao,s.aqi,s.askEvent]);
+ACT.dismissHostQuestion=()=>{
+ const s=S();
+ dismissedHostQuestions.set(hostQuestionViewer(s),hostQuestionKey(s));
+ render();
+};
+ACT.reopenHostQuestion=()=>{
+ dismissedHostQuestions.delete(hostQuestionViewer(S()));
+ render();
+};
+
 function pAsk(s,q,host){
- const ord=order(room,s.q),pr=present(s),who=i=>pr.filter(k=>s.pk['s'+k]===i),ao=s.ao??-1;
+ const ord=order(room,s.q),pr=present(s),who=i=>pr.filter(k=>picks(s,k).includes(i)),ao=s.ao??-1;
  const chosen=ord.filter(i=>who(i).length).sort((a,b)=>who(b).length-who(a).length);
  if(host){
   let h=MC([['Thanks! Let’s look at your answers.','謝謝！我們來看看大家的答案。','ありがとう！みんなの答えを見よう。']]);
-  h+=`<div class="notice">${T('💡 點一個答案，就跳出 6 題。不想問就關掉，回到這個畫面再點別的答案。問夠了就讓大家猜你的答案。','💡 答えをタップすると6問が出る。聞かなければ閉じて、この画面に戻って別の答えをタップ。十分話したら予想してもらおう。','💡 Tap an answer and 6 questions pop up. Close it to come back, then tap another answer. When you have talked enough, let them guess your answer.')}</div>`;
+  h+=`<div class="notice">${T('💡 點一個答案，跳出 3 題。有兩個人選一樣時，先點要問的人，再點問題。','💡 答えをタップすると3問が出る。同じ答えが二人以上なら、先に誰へ聞くかタップしてから質問をタップ。','💡 Tap an answer. If two people chose it, tap who to ask, then tap a question.')}</div>`;
   h+=`<div class="secret">${T('🤫 你的答案先不要說出來。','🤫 あなたの答えはまだ言わないで。','🤫 Don’t say your answer yet.')}</div>`;
   const waiting=stillChoosing(s);
   h+=`<div class="look"><h3>${T('大家選了這些','みんなの答え','Their answers')}</h3>`;
-  h+=`<div class="grid">${chosen.map(i=>{const o=opt(s.q,i),ws=who(i),k=ord.indexOf(i);return `<button class="opt acard ${ao===i?'active':''}" data-act="aopen" data-a="${i}"><strong>${L(k)}. <span class="E">${esc(o.en)}</span></strong><small class="sub">${T(esc(o.zh),esc(o.ja))}</small><span class="whos">${ws.map(x=>`<i>${tw(x)}</i>`).join('')}<span class="muted">${T('6 題','6問','6 Qs')}</span>${s.hp===i?'<span class="sec">🤫</span>':''}${s.asked['o'+i]?'<span class="okm">✓</span>':''}</span></button>`}).join('')||`<p class="muted">${T('還沒有人選好','まだ誰も選んでいません','No answers yet')}</p>`}</div></div>`;
-  if(waiting.length)h+=`<div class="notyet"><b>${T('還有人沒選','まだ選んでいない人がいます','Still choosing')}</b> ${waiting.map(i=>tw(i)).join('、')}<small>${T('這幾位都選好之後，「讓大家猜我的答案」才會出現。','この人たちが選ぶと「予想してもらう」ボタンが出ます。','The guess button appears after these students have chosen.')}</small></div>`;
+  h+=`<div class="grid">${chosen.map(i=>{const o=opt(s.q,i),ws=who(i),k=ord.indexOf(i);return `<button class="opt acard ${ao===i?'active':''}" data-act="aopen" data-a="${i}"><strong>${L(k)}. <span class="E">${esc(o.en)}</span></strong><small class="sub">${T(esc(o.zh),esc(o.ja))}</small><span class="whos">${ws.map(x=>`<i>${s.spoke['s'+x]?'✓ ':''}${tw(x)}</i>`).join('')}<span class="muted">${T('3 題','3問','3 Qs')}</span>${hostPicks(s).includes(i)?'<span class="sec">🤫</span>':''}${s.asked['o'+i]?'<span class="okm">✓</span>':''}</span></button>`}).join('')||`<p class="muted">${T('還沒有人選好','まだ誰も選んでいません','No answers yet')}</p>`}</div></div>`;
+  if(waiting.length)h+=`<div class="notyet"><b>${T('還沒按確認','まだ確認していない人がいます','Not confirmed yet')}</b> ${waiting.map(i=>tw(i)).join('、')}<small>${T('這幾位按下「確認答案」之後，「讓大家猜我的答案」才會出現。','この人たちが「確認」を押すと「予想してもらう」ボタンが出ます。','The guess button appears after these students press Confirm.')}</small></div>`;
   let pop='';
   if(ao>=0){
-   const o=opt(s.q,ao),ws=who(ao),qs=hostQuestions(s,ao),on=s.aqi>=0&&qs[s.aqi]?s.aqi:-1,mine=s.hp===ao;
-   const buttons=qs.map((f,k)=>`<button type="button" class="fq ${on===k?'active':''}" data-act="aq" data-a="${k}"><b class="E">${k+1}. ${esc(f[0])}</b>${f[1]?TL(esc(f[1]),esc(f[2])):''}</button>`).join('');
-   pop=POP(`<div class="tag">${ws.length?ws.map(i=>tw(i)).join('、'):T('沒人選','誰も選ばず','nobody')}</div><h3><span class="E">${esc(o.en)}</span>${TL(esc(o.zh),esc(o.ja))}</h3>`,
-    `${mine?`<div class="secret">${T('🤫 這也是你的答案。先不要說 Me too。','🤫 あなたと同じ答え。まだ Me too は言わないで。','🤫 You chose this too. Don’t say “Me too” yet.')}</div>`:''}<b>${T('點一句問。對方畫面會換成那一題。','タップして質問。相手の画面がその質問になる。','Tap one. It shows on their screen.')}</b>${buttons}<b>${T('聽完可以這樣接','聞いたあとにこう返そう','How to respond')}</b>${chips([['I hadn’t heard that before.','我以前沒聽過這個。','それは初めて聞きました。'],['Thanks for telling me.','謝謝你告訴我。','教えてくれてありがとう。'],['Really? Tell me more.','真的嗎？多說一點。','本当？もっと教えて。']],'blank')}`,
-    B(T('回到選項','選択肢に戻る','Back to answers'),'aclose','','leave'),'aclose');
+   const o=opt(s.q,ao),ws=who(ao),qs=hostQuestions(s,ao),on=s.aqi>=0&&qs[s.aqi]?s.aqi:-1,mine=hostPicks(s).includes(ao);
+   const aw=namedSeat(s,ao),nm=aw>=0?speakName(aw):'';
+   const nameRow=ws.length>1?`<b>${T('先點要問的人','先に聞く人をタップ','First tap who you want to ask')}</b><div class="grid">${ws.map(i=>B(`${s.spoke['s'+i]?'✓ ':''}${tw(i)}`,'awho',i,`opt${aw===i?' active':''}`)).join('')}</div>`:'';
+   const buttons=qs.map((f,k)=>`<button type="button" class="fq ${on===k?'active':''}" data-act="aq" data-a="${k}" ${aw<0?'disabled':''}>${askLine('',f[0],f[1],f[2],k+1)}</button>`).join('');
+   const leftOnCard=ws.filter(i=>!s.spoke['s'+i]&&i!==aw);
+   const doneLabel=leftOnCard.length?T('這位說完了 → 換一位','この人はおわり → 別の人','This person is done → Someone else'):T('這位說完了','この人はおわり','This person is done');
+   pop=POP(`<div class="tag">${ws.map(i=>tw(i)).join('、')||T('沒人選','誰も選ばず','nobody')}</div><h3><span class="E">${esc(o.en)}</span>${TL(esc(o.zh),esc(o.ja))}</h3>`,
+    `${mine?`<div class="secret">${T('🤫 這也是你的答案。先不要說 Me too。','🤫 あなたと同じ答え。まだ Me too は言わないで。','🤫 You chose this too. Don’t say “Me too” yet.')}</div>`:''}${nameRow}${nm?`<div class="callout">${T(`現在問 ${esc(nm)}。先叫名字，再點下面一題。`,`今は ${esc(nm)} に聞く。名前を呼んでから質問をタップ。`,`Now ask ${esc(nm)}. Say the name, then tap a question.`)}</div>`:''}<b>${T(aw<0?'先點一個人，問題才會打開。':'點一句，照著唸。對方會跳出這個問題。',aw<0?'先に人をタップすると質問が開く。':'タップして読もう。相手の画面にこの質問が出る。',aw<0?'Tap a person first. Then the questions open.':'Tap one and read it. It pops up on their screen.')}</b>${buttons}<b>${T('聽完可以這樣接','聞いたあとにこう返そう','How to respond')}</b>${chips([['I hadn’t heard that before.','我以前沒聽過這個。','それは初めて聞きました。'],['Thanks for telling me.','謝謝你告訴我。','教えてくれてありがとう。'],['Really? Tell me more.','真的嗎？多說一點。','本当？もっと教えて。']],'blank')}`,
+    `${aw>=0?B(doneLabel,'anext','','primary'):''}${B(T('回到選項','選択肢に戻る','Back to answers'),'aclose','','leave')}`,'aclose');
   }
-  if(!waiting.length&&chosen.length)h+=`<div class="bar">${B(T('問完了 → 讓大家猜我的答案 ▶','聞き終わった → 私の答えを予想してもらう ▶','Done → Guess my answer ▶'),'goto','4','guess')}</div>`;
+  if(!waiting.length&&chosen.length){
+   const quiet=unasked(s);
+   const guess=B(T('問完了 → 讓大家猜我的答案 ▶','聞き終わった → 私の答えを予想してもらう ▶','Done → Guess my answer ▶'),'goto','4','guess');
+   h+=quiet.length?`<div class="notyet"><b>${T('還沒問到','まだ聞いていない人','Not asked yet')}</b> ${quiet.map(i=>tw(i)).join('、')}</div><div class="bar">${B(T('先問還沒開口的人','まだ話していない人から聞く','Ask someone who hasn’t spoken'),'askQuiet','','primary')}${guess}</div>`:`<div class="bar">${guess}</div>`;
+  }
   h+=pop;
   return h;
  }
- const mineAns=s.pk['s'+me],asked=mineAns!=null&&mineAns===ao;
- if(mineAns==null)return `<h3>${T('請先選你的答案','先に自分の答えを選んで','Choose your answer first')}</h3>${SCROLL()}${optGrid(s,'pick',null,false)}<p>${choseTxt(null)}</p>`;
- let h=`<div class="say"><b class="E">The Japanese student will ask about your answers.</b>${TL('日本同學會看大家的答案，再問問題。','日本の生徒がみんなの答えを見てから質問します。')}</div>`;
- if(mineAns!=null){const mo=opt(s.q,mineAns);h+=`<p class="muted">${T('你選的是：','あなたの答え：','You chose:')} <b><span class="E">${esc(mo.en)}</span>${TL(esc(mo.zh),esc(mo.ja))}</b></p>`}
- if(ao<0)return h+checkBtns();
- const o=opt(s.q,ao),qs=hostQuestions(s,ao),cur=s.aqi>=0?qs[s.aqi]:null;
- h+=`<div class="popup ${asked?'me':''}"><div class="tag">${T('正在問這個答案','この答えについて質問中','Asking about this answer')}</div><h3 style="margin:2px 0"><span class="E">${esc(o.en)}</span>${TL(esc(o.zh),esc(o.ja))}</h3>`;
- h+=asked?`<div class="callout">${T('🎤 你選的就是這個','🎤 あなたが選んだ答えです','🎤 This is your answer')}</div>`:`<p class="muted">${T('這題在問選這個答案的同學。你可以聽，也可以補一句。','この答えを選んだ人への質問。聞いても、一言そえてもOK。','This is for the people who chose it. You can listen or add a line.')}</p>`;
- if(!cur)h+=`<p class="muted">${T('日本同學正在選問題。','日本の生徒が質問を選んでいます。','The host is choosing a question.')}</p>`;
- else h+=`<div class="say"><small>${T('問題：','質問：','Question:')}</small><b class="E">${esc(cur[0])}</b>${cur[1]?TL(esc(cur[1]),esc(cur[2])):''}</div>${asked?`<b>${T('可以這樣回答','こう答えられる','You can answer like this')}</b>${chips(answerStarters(cur[0]),'blank')}<b>${T('說完可以反問','聞き返そう','Then ask back')}</b>${chips(['What about you?','Is it the same in Japan?'],'blank')}`:chips(['Me too!','Really?','That’s interesting!','In my case, ___ .'],'blank')}`;
- return h+`</div>${checkBtns()}`;
+ if(!picks(s,me).length)return `<h3>${T('請先選你的答案','先に自分の答えを選んで','Choose your answer first')}</h3>${answerForm(s)}`;
+ const current=ao<0?null:hostQuestions(s,ao)[s.aqi];
+ const aw=ao>=0?namedSeat(s,ao):-1,nm=speakName(aw),forMe=aw===me;
+ if(!current)return `<div class="say"><b class="E">Please wait for a question.</b>${TL('等主持人點一個問題。點了之後，這裡會跳出視窗。','司会が質問をタップすると、ここに窓が出ます。')}</div>`;
+ const whoName=nm||T('這位同學','この人','this student');
+ const progress=forMe
+  ? T(`現在的進度：主持人正在問你。${esc(current[1])}`,`今の進み具合：司会があなたに聞いています。${esc(current[2])}`,`Right now: the host is asking you. ${esc(current[0])}`)
+  : T(`現在的進度：主持人正在問 ${esc(whoName)}。${esc(current[1])}`,`今の進み具合：司会が ${esc(whoName)} に聞いています。${esc(current[2])}`,`Right now: the host is asking ${esc(whoName)}. ${esc(current[0])}`);
+ const reopen=B(T('打開問題視窗','質問の窓を開く','Open the question'),'reopenHostQuestion','','primary');
+ if(dismissedHostQuestions.get(hostQuestionViewer(s))===hostQuestionKey(s))return `<div class="callout">${progress}</div>${reopen}`;
+ const question=`<div class="say">${askLine('',current[0],current[1],current[2])}</div>`;
+ if(forMe)return POP(`<div class="tag">${T('換你回答','あなたの番','Your turn')}</div><h3>${T('請回答這一題','この質問に答えよう','Answer this question')}</h3>`,
+  `<div class="callout">${T('請看這題，大聲回答。','この質問を見て、声に出して答えよう。','Look at this question and answer out loud.')}</div>${question}<b>${T('可以這樣回答','こう答えられる','You can start with')}</b>${chips(answerStarters(current[0]),'blank')}${checkBtns()}`,'','dismissHostQuestion');
+ return POP(`<div class="tag">${T('現在的進度','今の進み具合','Right now')}</div><h3>${T(`主持人正在問 ${esc(whoName)}`,`司会が ${esc(whoName)} に聞いています`,`The host is asking ${esc(whoName)}`)}</h3>`,
+  `${question}<p>${T(`請聽 ${esc(whoName)} 回答。`,`${esc(whoName)} の答えを聞こう。`,`Please listen to ${esc(whoName)}.`)}</p>`,'','dismissHostQuestion');
 }
+
 /* 完整理由框（台灣同學看） */
 function reasonBox(q,v){const rs=reasons(q,v);if(!rs.length)return '';
  return `<div class="reasons"><b>${T('💡 可以直接說的理由（選一句最像你的）','💡 そのまま言える理由（自分に近いものを選ぼう）','💡 Reasons you can say (pick the one closest to you)')}</b>${rs.map(r=>`<div class="rline"><b class="E">${esc(r[0])}</b>${TL(esc(r[1]),esc(r[2]))}</div>`).join('')}<small class="muted">${T('也可以說自己的理由。','自分の理由を言ってもOK。','You can also say your own reason.')}</small></div>`}
@@ -2285,69 +2459,131 @@ TQ_GEN.push(
  tqQ("Is this common for students in Japan?","日本學生這樣很常見嗎？","日本の生徒にはよくあることですか？",[["Yes. Many students ___ .","很常見，很多學生＿＿。","はい。多くの生徒が＿＿。"],["Not really. ___ .","不太常見，＿＿。","あまり。＿＿。"]]),
  tqQ("How do you feel about it?","你對這件事有什麼感覺？","それについてどう感じていますか？",[["I feel ___ .","我覺得＿＿。","＿＿と感じます。"]])
 );
-function tqList(s){const p=preset(room,s.q);if(TQ[s.q]&&(!p||p.pick===s.hp))return TQ[s.q];return TQ_GEN}
-ACT.jq=a=>{const i=+a;if(tqList(S())[i])upd({aqi:i})};
+function tqList(s){
+ const seen=new Set(), out=[];
+ hostPicks(s).forEach(i=>{(opt(s.q,i)?.guest||[]).forEach(q=>{if(seen.has(q[0]))return;seen.add(q[0]);out.push(q)})});
+ return out;
+}
+ACT.jq=a=>{
+ const i=+a,s=S();
+ if(s.p!==6||role!=='tw'||me<0||s.aqi>=0||!tqList(s)[i])return;
+ upd({aqi:i,asker:me,['didAsk/s'+me]:true});
+};
+ACT.answered=()=>{
+ const s=S();
+ if(s.p!==6||role!=='tw'||me<0||s.aqi<0||s.asker!==me)return;
+ upd({aqi:-1,asker:-1});
+};
+const dismissedGuestQ=new Map();
+const guestQKey=s=>[room,s.round,s.q,s.aqi,s.asker].join('|');
+const guestQViewer=()=>role+'|'+me+'|'+room;
+ACT.dismissGuestQ=()=>{dismissedGuestQ.set(guestQViewer(),guestQKey(S()));render()};
+ACT.reopenGuestQ=()=>{dismissedGuestQ.delete(guestQViewer());render()};
 function pTq(s,q,host){
- const list=tqList(s),ans=opt(s.q,s.hp),cur=list[s.aqi];
- const buttons=list.map((f,i)=>`<button type="button" class="fq ${s.aqi===i?'active':''}" data-act="jq" data-a="${i}"><b class="E">${i+1}. ${esc(f[0])}</b>${TL(esc(f[1]),esc(f[2]))}</button>`).join('');
+ const list=tqList(s),cur=list[s.aqi],nm=s.aqi>=0?speakName(s.asker):'';
+ const asked=s.aqi>=0&&cur;
+ const qhtml=cur?`<div class="say"><b>${esc(cur[0])}</b>${TL(esc(cur[1]),esc(cur[2]))}</div>`:'';
+ const buttons=list.map((f,i)=>`<button type="button" class="fq" data-act="jq" data-a="${i}"><b>${i+1}. ${esc(f[0])}</b>${TL(esc(f[1]),esc(f[2]))}</button>`).join('');
  if(host){
-  return `${MC([['Do you have any questions for me?','你們有問題想問我嗎？','私に質問はありますか？'],['You can choose one of these questions.','可以從這 6 題裡選一題問我。','この6問から一つ選んで聞いてね。']])}
-  <div class="notice">${T('💡 這 6 題是給他們問你的，好讓你多說一點。點一題就能看到怎麼回答。沒有更多問題就可以換下一題。','💡 この6問はあなたへの質問です。たくさん話せるようにしてあります。タップすると答え方が出ます。もう質問がなければ次の話題へ。','💡 These 6 questions help them ask you, so you can keep talking. Tap one to see how to answer. When there are no more questions, go to the next topic.')}</div>
-  <h3>${T('他們可以問的 6 題','聞ける6問','6 questions they can ask')}</h3>${buttons}
-  ${cur?`<div class="popup"><div class="say"><small>${T('他們會問：','質問：','They will ask:')}</small><b class="E">${esc(cur[0])}</b>${TL(esc(cur[1]),esc(cur[2]))}</div>
-   <b>${T('可以這樣回答','こう答えられる','You can answer like this')}</b>${chips((cur[3]||[]).concat(['Hmm, let me think.']),'blank')}
-   <b>${T('可以用的關鍵字','使えるキーワード','Useful words')}</b>${chips(ans.w)}
-   <b>${T('說完可以反問','話したあと聞き返そう','Then ask back')}</b>${chips(['What about you?','Is it the same in Taiwan?'],'blank')}</div>`:''}
-  ${helpPanel(s)}
-  <div class="decide"><div>${SAY('Thank you for your questions! Shall we choose the next topic?','沒有更多問題就說這句','もう質問がなければこう言おう','When the questions are done, say this',['謝謝你們的問題！我們來選下一題好嗎？','質問ありがとう！次の話題を選ぼうか？'])}</div>${B(T('沒有更多問題了 → 下一題 ▶','もう質問はない → 次の話題 ▶','No more questions → Next topic ▶'),'finish','','primary')}</div>`;
+  if(asked){
+   const starters=chips(['Hmm, let me think.'].concat(answerStarters(cur[0]),[['In Japan, ___ .','在日本，___。','日本では、___。'],['One time, ___ .','有一次，___。','前に、___。']]),'blank');
+   const body=`<div class="callout">${T(`${esc(nm)} 正在問你這一題。等這位按「回答完了」，才會換下一題。`,`今 ${esc(nm)} がこの質問をしています。この人が「答え終わり」を押すまで次に進みません。`,`${esc(nm)} is asking you this. The next question waits until they press “Answered.”`)}</div>${qhtml}<b>${T('可以這樣回答','こう答えられる','You can start with')}</b>${starters}<b>${T('說完可以反問','話したあと聞き返そう','Then ask back')}</b>${chips(['What about you?','Is it the same in Taiwan?'],'blank')}`;
+   if(dismissedGuestQ.get(guestQViewer())===guestQKey(s))return `<div class="callout">${T(`${esc(nm)} 還在問。問完之前先回答這一題。`,`まだ ${esc(nm)} の質問中。終わるまでこの質問に答えよう。`,`${esc(nm)} is still asking. Answer this one first.`)}</div>${B(T('打開這一題','この質問を開く','Open this question'),'reopenGuestQ','','primary')}`;
+   return POP(`<div class="tag">${T('他們的提問','相手の質問','Their question')}</div><h3>${esc(nm)}</h3>`,body,'','dismissGuestQ');
+  }
+  return `${MC([['Do you have any questions for me?','你們有問題想問我嗎？','私に質問はありますか？']])}
+  <div class="notice">${T('💡 等他們自己點一題。點了之後，這一題會跳出來。等點題的人按「回答完了」，才可以換下一題。你不用點名。','💡 相手が質問をタップするのを待ってね。タップすると、その質問が窓で出る。質問した人が「答え終わり」を押すまで次に進まない。指名しなくていい。','💡 Wait for them to tap a question. It pops up here. The next one waits until the person who chose it presses “Answered.” You don’t call on anyone.')}</div>
+  <p class="muted">${T('還沒有人選問題。','まだ誰も選んでいません。','No one has chosen a question yet.')}</p>
+  <h3>${T('他們可以問的 3 題','聞ける3問','3 questions they can ask')}</h3>${buttons.replace(/data-act="jq"/g,'')}`;
  }
- let h=`<div class="say"><b class="E">Now you can ask the Japanese student.</b>${TL('換你們問日本同學。下面 6 題，點一題就大聲問。','今度は日本の生徒に質問しよう。下の6問から一つ選んで、声に出して聞こう。')}</div>`;
- if(cur)h+=`<div class="callout">${T('🎤 現在問這一題，大聲念出來','🎤 今はこの質問。声に出して聞こう','🎤 Ask this one out loud')}</div><div class="say"><b class="E">${esc(cur[0])}</b>${TL(esc(cur[1]),esc(cur[2]))}</div><b>${T('聽完可以這樣接','聞いたあと','After you listen')}</b>${chips(['Really?','That’s interesting!','In Taiwan, ___ .','Thank you!'],'blank')}`;
- else h+=`<p class="muted">${T('點一題，大家的畫面都會換成那一題。','一問タップすると、みんなの画面がその質問になる。','Tap a question. It shows on everyone’s screen.')}</p>`;
- return h+buttons+checkBtns();
+ if(asked&&s.asker===me)return `<div class="callout">${T('你點了這一題。請大聲唸出來。對方回答完之後，按「回答完了」。別人才可以再選。','この質問を声に出して読もう。答えが終わったら「答え終わり」を押してね。それから他の人が次を選べます。','Read this question out loud. After it is answered, press “Answered.” Then someone else can choose.')}</div>${qhtml}<div class="bar" style="margin-top:14px">${B(T('回答完了','答え終わり','Answered'),'answered','','primary')}</div>${checkBtns()}`;
+ if(asked){
+  const body=`<div class="callout">${T(`${esc(nm)} 正在問這一題。請聽。等這位按「回答完了」之後，才可以再選。`,`${esc(nm)} がこの質問をしています。聞こう。「答え終わり」を押すまで、別の質問は選べません。`,`${esc(nm)} is asking this. Please listen. You can choose another question after they press “Answered.”`)}</div>${qhtml}`;
+  if(dismissedGuestQ.get(guestQViewer())===guestQKey(s))return `<div class="callout">${T(`${esc(nm)} 還在問。問完之前不能選別的。`,`まだ ${esc(nm)} の質問中。終わるまで他の質問は選べません。`,`${esc(nm)} is still asking. You can’t choose another yet.`)}</div>${B(T('打開這一題','この質問を開く','Open this question'),'reopenGuestQ','','primary')}`;
+  return POP(`<div class="tag">${T('現在的問題','今の質問','Now')}</div><h3>${T(`${esc(nm)} 正在問`,`今 ${esc(nm)} が質問中`,`${esc(nm)} is asking`)}</h3>`,body,'','dismissGuestQ');
+ }
+ return `<div class="callout">${T('請點你想問的問題。點了之後，大家的畫面會跳出這一題。等這一題回答完，由你按「回答完了」，其他人才可以再選。','聞きたい質問をタップしてね。タップすると、みんなの画面にその質問が出ます。答えが終わったら、あなたが「答え終わり」を押して。それから他の人が選べます。','Tap the question you want to ask. It pops up on everyone’s screen. After it is answered, you press “Answered.” Then others can choose.')}</div>
+ <p>${T('一次只能問一題。有人正在問的時候，不能改選別的。','一度に一問だけ。誰かが質問中は、別の質問を選べません。','One question at a time. While someone is asking, no one can pick another.')}</p>${buttons}
+ <div class="bar" style="margin-top:14px">${B(T('問完了 → 選下一題 ▶','質問は終わり → 次の話題 ▶','We’re done → Next topic ▶'),'finish','','primary',false,'再按一次，換下一題 / もう一度押して次へ')}</div>${checkBtns()}`;
 }
 
 /* 1 選擇 */
 function p1(s,q,host){
- if(host)return `${MC([['Please choose your answer on your screen.','請在螢幕上選你的答案。','画面で自分の答えを選んでね。'],['There is no right or wrong answer.','沒有對錯喔。','正解はないよ。']])}
+ if(host){
+  const waiting=stillChoosing(s), locked=hostPicks(s).length>0;
+  const selection=locked?hostPicks(s):(hostDrafts.get(hostDraftKey(s))||[]);
+  const ready=locked&&present(s).length&&!waiting.length;
+  return `${MC([['Please choose your answer on your screen. You can choose more than one, then press Confirm.','請在螢幕上選你的答案。可以選一個或多個，再按確認。','画面で自分の答えを選んでね。一つでも複数でも選べる。選んだら確認を押して。'],['There is no right or wrong answer.','沒有對錯喔。','正解はないよ。']])}
   <p class="muted">${T('你的答案只要在這裡選一次（台灣同學看不到）。等一下他們會猜你的答案。','あなたの答えはここで一回選ぶだけ（台湾の人には見えません）。あとでみんなが予想します。','Choose your answer here once (they can’t see it). Later they will guess it.')}</p>
-  ${preset(room,s.q)?`<div class="notice">${T('已經選好你事先寫的答案，可以更改。','事前に書いた答えが選ばれています。変えてもOK。','Your prepared answer is already selected. You can change it.')}</div>`:''}
-  ${optGrid(s,'hpick',s.hp,true)}<h3>${T('作答狀況','回答状況','Answer status')}</h3><p>${status(s,s.pk)}</p>
-  ${B(T('大家都選好了 → 看看他們的答案 ▶','みんな選んだ → 答えを見る ▶','Everyone chose → See their answers ▶'),'next','','primary',s.hp<0||!present(s).length||stillChoosing(s).length>0)}`;
- const v=s.pk['s'+me];
- return `<h3>${T('選出「你自己」的答案','「自分の」答えを選ぼう','Choose YOUR own answer')}</h3>${SCROLL()}${optGrid(s,'pick',v,false)}
-  <p>${choseTxt(v)}</p>`;
+  <div class="callout">${T('可以選一個或多個。再點一次可以取消。選好之後，按「確認答案」。','一つでも複数でも選べる。もう一度タップで取り消せる。選んだら「確認」を押してね。','You can choose more than one. Tap again to undo. Then press Confirm.')}</div>
+  ${optGrid(s,'hpick',selection,true,undefined,locked)}
+  <div class="bar" style="margin-top:12px">${locked?`<p class="ok">${T('✓ 已按確認','✓ 確認しました','✓ Confirmed')}</p>`:B(T('確認答案','確認する','Confirm'),'hconfirm','','primary',!selection.length)}</div>
+  <h3>${T('作答狀況','回答状況','Answer status')}</h3><p>${status(s,s.pk)}</p>
+  ${waiting.length?`<div class="notyet"><b>${T('還沒按確認','まだ確認していない人','Not confirmed yet')}</b> ${waiting.map(i=>tw(i)).join('、')}<small>${T('每個人都按了「確認答案」之後，「大家都選好了」才會出現。','全員が「確認」を押すと「みんな選んだ」が出ます。','“Everyone chose” appears after every person presses Confirm.')}</small></div>`:!locked?`<div class="notyet"><b>${T('請先選你的答案，再按確認','先に自分の答えを選んで確認して','Choose your answers, then press Confirm')}</b></div>`:''}
+  ${ready?B(T('大家都選好了 → 看看他們的答案 ▶','みんな選んだ → 答えを見る ▶','Everyone chose → See their answers ▶'),'next','','primary'):''}`;
+ }
+ return `<h3>${T('選出「你自己」的答案','「自分の」答えを選ぼう','Choose your own answers')}</h3>${SCROLL()}${answerForm(s)}`;
 }
 /* 2 猜測 */
 function p2(s,q,host){
- if(host)return `${MC([['Can you guess my answer? Please choose one on your screen.','你們可以猜猜我的答案嗎？請在螢幕上選一個。','私の答えを予想してみて！画面で一つ選んでね。']])}
-  <p class="muted">${T('你不用再選。等大家猜完就揭曉。','あなたは選ばなくてOK。みんなが予想したら答え合わせ。','You don’t choose here. Reveal when everyone has guessed.')}</p>
-  <h3>${T('猜測狀況','予想状況','Guess status')}</h3><p>${status(s,s.gs)}</p>${B(T('揭曉我的答案 ▶','答えを発表する ▶','Reveal my answer ▶'),'next','','primary')}`;
- const v=s.gs['s'+me];
- return `<h3>${T('猜猜看：日本同學選了哪一個？','予想しよう：日本の生徒はどれを選んだ？','Guess: which one did the Japanese student choose?')}</h3>${SCROLL()}${optGrid(s,'pick',v,false)}
-  <p>${v!=null?T('✓ 已猜。','✓ 予想しました。','✓ Guessed.'):T('請選一個。','一つ選んでください。','Please choose one.')}</p>`;
+ if(host){
+  const waiting=stillGuessing(s),ready=present(s).length&&!waiting.length;
+  return `${MC([['Can you guess my answer? You can choose more than one, then press Confirm.','你們可以猜猜我的答案嗎？可以選一個或多個，再按確認。','私の答えを予想してみて！一つでも複数でも選べる。選んだら確認を押してね。']])}
+  <p class="muted">${T('你不用再選。大家都按了確認之後再揭曉。','あなたは選ばなくてOK。全員が確認したら答え合わせ。','You don’t choose here. Reveal after everyone confirms.')}</p>
+  <h3>${T('猜測狀況','予想状況','Guess status')}</h3><p>${status(s,s.gs)}</p>
+  ${waiting.length?`<div class="notyet"><b>${T('還沒按確認','まだ確認していない人','Not confirmed yet')}</b> ${waiting.map(i=>tw(i)).join('、')}<small>${T('每個人都按了「確認答案」之後，「揭曉我的答案」才會出現。','全員が「確認」を押すと「答えを発表」が出ます。','“Reveal my answer” appears after every person presses Confirm.')}</small></div>`:''}
+  ${ready?B(T('揭曉我的答案 ▶','答えを発表する ▶','Reveal my answer ▶'),'next','','primary'):''}`;
+ }
+ return `<h3>${T('猜猜看：日本同學選了哪一個？','予想しよう：日本の生徒はどれを選んだ？','Guess which one the Japanese student chose')}</h3>${SCROLL()}${answerForm(s,true)}`;
 }
 /* 3 揭曉・說明 */
 let cheatOpen=false;ACT.cheat=()=>{cheatOpen=!cheatOpen;render()};
+function answerBlocks(s,ids){
+ return ids.map(i=>{const o=opt(s.q,i);if(!o)return '';return `<div class="big"><h2 class="E">${esc(o.en)}</h2><p class="muted qsub">${T(esc(o.zh),esc(o.ja))}</p></div>`}).join('');
+}
 function p3(s,q,host){
- const ans=opt(s.q,s.hp),maj=majority(s),hgRight=maj.includes(s.hg);
- let h=`<div class="big"><div class="tag">🇯🇵 ${T('日本同學的答案','日本の生徒の答え','Answer')}</div><h2 class="E">${esc(ans.en)}</h2><p class="muted qsub">${T(esc(ans.zh),esc(ans.ja))}</p></div>`;
+ const mine=hostPicks(s),maj=majority(s),hgRight=maj.includes(s.hg);
+ let h=`<div class="tag">🇯🇵 ${T('日本同學的答案','日本の生徒の答え','Answer')}</div>${answerBlocks(s,mine)}`;
  if(host){
-  const p=preset(room,s.q);
-  h+=`${MC([['My answer is…','我的答案是……','私の答えは…']])}<h3>${T('① 分享你的想法','① 自分の考えを話そう','① Share your thoughts')}</h3>${MC([['I want to tell you why I chose it.','我想說說我為什麼這樣選。','どうしてそれを選んだか話すね。']])}${p&&p.pick===s.hp?explainBox(s.q)+storyBox(s.q):''}${B(T('📝 卡住了？打開小抄（關鍵字・句子開頭）','📝 困ったら：メモ（キーワード・文の始め方）','📝 Stuck? Open notes'),'cheat','','')}
-   ${cheatOpen?POP(`<h3>${T('📝 小抄','📝 メモ','📝 Notes')}</h3>`,`${p?`<b>${T('你的筆記','あなたのメモ','Your notes')}</b>${chips(p.notes.split(';'))}`:''}<b>${T('可以用的關鍵字','使えるキーワード','Useful keywords')}</b>${chips(ans.w)}
-   <b>${T('句子開頭','文の始め方','Sentence starters')}</b>${chips([s.hp>=5?'My answer is ___ .':[`I chose “${ans.en}”.`,`我選了「${ans.zh}」。`,`「${ans.ja}」を選びました。`],'In Japan, ___ .','For example, ___ .','I think ___ because ___ .'],'blank')}
-   ${p?`<b>${T('你寫的句子','自分が書いた文','Your written sentence')}</b><p><span class="E">${esc(p.line)}</span>${tl(p.line)}</p>`:''}`,'','cheat'):''}
+  h+=`${MC([['My answer is…','我的答案是……','私の答えは…']])}<h3>${T('① 分享你的想法','① 自分の考えを話そう','① Share your thoughts')}</h3>${MC([['I want to tell you why I chose it.','我想說說我為什麼這樣選。','どうしてそれを選んだか話すね。']])}
+   <b>${T('可以這樣說','こう言える','You can say')}</b>${chips([['I chose this because ___ .','我選這個，是因為 ___。','これを選んだのは、___からです。'],['For example, ___ .','例如，___。','たとえば、___。'],['In Japan, ___ .','在日本，___。','日本では、___。']],'blank')}
    <h3>${T('② 說完可以問問大家','② 話したあと、みんなに聞いてみよう','② After sharing, ask them')}</h3>${chips(['What do you think?','Is it the same in Taiwan?','Do you have a story like this?'],'blank')}
    <h3>${T('台灣同學的訊號（有人聽不懂時會出現）','台湾のみんなからのサイン（わからない時に出ます）','Signals (appear when someone doesn’t understand)')}</h3>${helpPanel(s)}
-   <div class="decide"><div>${SAY('Thank you for listening! Do you have any questions for me?','說完就說這句','話し終わったらこう言おう','When you are done, say this',['謝謝大家聽我說！你們有問題想問我嗎？','聞いてくれてありがとう！私に質問はありますか？'])}</div><div class="bar">${B(T('讓他們問我 6 題 ▶','6問、質問してもらう ▶','Let them ask me 6 questions ▶'),'next','','primary')}${B(T('直接結束這題','この話題を終える','End this topic'),'finish','','leave')}</div></div>`;
+   <div class="decide"><div>${SAY('Thank you for listening! Do you have any questions for me?','說完就說這句','話し終わったらこう言おう','When you are done, say this',['謝謝大家聽我說！你們有問題想問我嗎？','聞いてくれてありがとう！私に質問はありますか？'])}</div><div class="bar">${B(T('讓他們問我 3 題 ▶','3問、質問してもらう ▶','Let them ask me 3 questions ▶'),'next','','primary')}${B(T('直接結束這題','この話題を終える','End this topic'),'finish','','leave')}</div></div>`;
   return h;
  }
- const g=s.gs['s'+me];
- if(g==null){const same=s.pk['s'+me]===s.hp;h+=`<h3>${same?T('🎉 你跟日本同學選的一樣！','🎉 日本の生徒と同じ答え！','🎉 Same answer as the host!'):T('🎉 答案公布！','🎉 答えの発表！','🎉 Here’s the answer!')}</h3>${chips(same?['Me too!','I chose it because ___ .']:['I didn’t know that!','That’s surprising!'],'blank')}<h3>${T('👂 聽日本同學說','👂 日本の生徒の話を聞こう','👂 Listen to the Japanese student')}</h3>${chips(['Really?','That’s interesting!','In Taiwan, ___ .','I see.'],'blank')}${checkBtns()}`;return h}
- h+=g===s.hp?`<h3>${T('🎉 猜對了！','🎉 当たり！','🎉 You got it!')}</h3>`:`<h3>${T(`你猜的是「${esc(opt(s.q,g).zh)}」`,`あなたの予想は「${esc(opt(s.q,g).ja)}」`,`You guessed “${esc(label(s,g))}”`)}</h3>`;
+ const g=guessPicks(s,me);
+ const names=ids=>ids.map(i=>T(esc(opt(s.q,i).zh),esc(opt(s.q,i).ja),esc(opt(s.q,i).en))).join('、');
+ if(s.gs['s'+me]==null){const same=picks(s,me).some(i=>mine.includes(i));h+=`<h3>${same?T('🎉 你跟日本同學有選到一樣的！','🎉 日本の生徒と同じ答えがある！','🎉 You share an answer with the host!'):T('🎉 答案公布！','🎉 答えの発表！','🎉 Here’s the answer!')}</h3>${chips(same?['Me too!','I chose it because ___ .']:['I didn’t know that!','That’s surprising!'],'blank')}<h3>${T('👂 聽日本同學說','👂 日本の生徒の話を聞こう','👂 Listen to the Japanese student')}</h3>${chips(['Really?','That’s interesting!','In Taiwan, ___ .','I see.'],'blank')}${checkBtns()}`;return h}
+ const perfect=g.length===mine.length&&mine.every(i=>g.includes(i));
+ const hit=g.some(i=>mine.includes(i));
+ h+=perfect?`<h3>${T('🎉 猜對了！','🎉 当たり！','🎉 You got it!')}</h3>`:hit?`<h3>${T('🎉 有猜中一部分！','🎉 一部当たり！','🎉 You got some of them!')}</h3><p>${T('你猜的是','あなたの予想は','You guessed')} ${names(g)}</p>`:`<h3>${T('你猜的是','あなたの予想は','You guessed')} ${names(g)}</h3>`;
  h+=`<h3>${T('👂 聽日本同學說','👂 日本の生徒の話を聞こう','👂 Listen to the Japanese student')}</h3>${chips(['Really?','That’s interesting!','In Taiwan, ___ .','I see.'],'blank')}${checkBtns()}`;
  return h;
+}
+function hostHelpBox(){
+ const on=S().help.host;
+ const buttons=['again','slow','mean'].map(k=>{const v=SIG[k];return `<button type="button" class="${on===k?'active':''}" data-act="hsig" data-a="${k}"><b>${esc(v.en)}</b><small>${T(v.zh,v.ja)}</small></button>`}).join('');
+ return `<div class="helpask"><h3>${T('如果你聽不懂，可以請他們說這些','わからないときは、相手にこう頼もう','If you don’t understand, ask them to say one of these')}</h3><div class="grid">${buttons}</div></div>`;
+}
+function incomingHelp(s,host){
+ if(host)return Object.entries(s.help).filter(([k,v])=>/^s\d+$/.test(k)&&SIG[v]).sort((a,b)=>a[0].localeCompare(b[0]));
+ return SIG[s.help.host]?[['host',s.help.host]]:[];
+}
+function helpStamp(s,host){return incomingHelp(s,host).map(([k,v])=>k+':'+v).join(',')+'|'+(s.helpEvent||'')}
+const helpViewer=()=>role+'|'+me+'|'+room;
+const dismissedHelp=new Map();
+ACT.dismissHelp=()=>{const s=S();dismissedHelp.set(helpViewer(),helpStamp(s,role==='host'));render()};
+ACT.reopenHelp=()=>{dismissedHelp.delete(helpViewer());render()};
+function helpPopup(s,host){
+ const items=incomingHelp(s,host);
+ if(!items.length)return '';
+ const stamp=helpStamp(s,host);
+ if(dismissedHelp.get(helpViewer())===stamp)return `<div class="bar">${B(T('查看「請再說一次」','「もう一度」を見る','View the request'),'reopenHelp','','primary')}</div>`;
+ const body=items.map(([k,v])=>{const sig=SIG[v];const who=k==='host'?T('主持人','司会','The host'):tw(+k.slice(1));
+  return `<div class="callout">${who} ${T('請你說這句','こう言ってほしい','asks you to say this')}</div><div class="say"><b>${esc(sig.en)}</b>${TL(esc(sig.zh),esc(sig.ja))}</div><p>${T(sig.hz,sig.ja,sig.he)}</p>`}).join('');
+ const foot=host?B(T('清除訊號','サインを消す','Clear'),'clearSig','','leave'):'';
+ return POP(`<h3>${T('請看這裡','ここを見て','Look here')}</h3>`,body,foot,'dismissHelp');
 }
 function helpPanel(s){
  const e=Object.entries(s.help);
