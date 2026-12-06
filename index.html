@@ -7,28 +7,28 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Huninn&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f7f3ec;color:#263d43;font:17px/1.6 "Nunito","Huninn","Zen Maru Gothic","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",system-ui,sans-serif}
+body{margin:0;background:#f7f3ec;color:#263d43;font:16px/1.32 "Nunito","Huninn","Zen Maru Gothic","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",system-ui,sans-serif}
 header{position:relative;background:#214c50;color:#fff;padding:18px max(20px,calc((100% - 980px)/2));padding-right:max(230px,calc((100% - 980px)/2 + 210px))}
 .homebtn{position:absolute;right:max(20px,calc((100% - 980px)/2));top:50%;transform:translateY(-50%);background:#f5efe3;color:#1d3c40;border:0;border-radius:99px;padding:8px 16px;font-weight:700}
 @media(max-width:700px){header{padding-right:20px}.homebtn{position:static;transform:none;float:right;margin:0 0 6px 8px;padding:6px 12px;font-size:14px}}
 header h1{margin:0;font:600 30px "Fredoka","Huninn","Zen Maru Gothic","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",sans-serif}
 header small{color:#d6e5e1}
 main{max-width:980px;margin:auto;padding:16px 20px 40px}
-button{font:inherit;border:1px solid #cbd8d4;border-radius:12px;padding:10px 15px;background:#fff;color:#24494b;cursor:pointer}
+button{font:inherit;border:1px solid #cbd8d4;border-radius:12px;padding:7px 11px;background:#fff;color:#24494b;cursor:pointer;line-height:1.3}
 button:hover{border-color:#427b76}
 button:disabled{opacity:.4;cursor:default}
 .primary{background:#246660;color:#fff;border:0;font-weight:bold}
 .warn{background:#a8553a;color:#fff;border:0}
 .active{background:#dceee6;border:2px solid #398476}
-.panel{background:#fffdf9;border:1px solid #e4e3d9;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 6px 22px #314d4610}
+.panel{background:#fffdf9;border:1px solid #e4e3d9;border-radius:20px;padding:12px 14px;margin:10px 0;box-shadow:0 6px 22px #314d4610}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.opt{text-align:left;min-height:68px}
+.opt{text-align:left;min-height:0}
 .opt small{display:block;color:#657779}
 .opt.right{background:#e2f3e6;border:2px solid #3c9a5a}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#6b7776}
 .muted,small{color:#657779;font-size:13px}
-.say{background:#e8f1ec;border-left:5px solid #478578;padding:12px 15px;border-radius:9px;margin:10px 0;font-size:19px}
+.say{background:#e8f1ec;border-left:5px solid #478578;padding:8px 10px;border-radius:9px;margin:6px 0;font-size:17px;line-height:1.32}
 .say b{color:#1f5650}
 .say small{display:block;font-size:13px}
 .big{background:#f9e7dc;padding:18px;border-radius:14px;margin:10px 0}
@@ -54,7 +54,8 @@ button:disabled{opacity:.4;cursor:default}
 .steps span{flex:1;text-align:center;border-top:5px solid #d9dfdb;font-size:12px;padding-top:5px}
 .steps .on{border-color:#348278;font-weight:bold}
 h2{font-size:24px;line-height:1.3;margin:6px 0}
-h3{margin:16px 0 6px;font-size:18px}
+h3{margin:8px 0 4px;font-size:17px;line-height:1.3}
+p{margin:4px 0}
 details{margin:10px 0;font-size:14px;color:#657779}
 table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{border-bottom:1px solid #e5e5df;padding:6px;text-align:left;vertical-align:top}
@@ -146,7 +147,7 @@ body.home .seal{top:30px}
 .mini{padding:4px 10px;font-size:13px}
 .topic.nexto{border:2px dashed #d7a98b}
 .decide{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fbf1e8;border-radius:12px;padding:10px 12px;margin:8px 0}
-.L{display:block}
+.L{display:block;line-height:1.32}
 .L.x{display:none}
 body.lang-tri .L.x,body.lang-en .L.x{display:block}
 body.lang-zh .L.ja,body.lang-zh .L.en{display:none}
@@ -170,7 +171,7 @@ body.lang-tri .ins .L.en::before,body.lang-tri h3 .L.en::before,body.lang-tri p 
 body.tri .tribtn{background:#1d3c40;color:#fff}
 .mc{background:#fdf6e9;border:1px solid #ecd59b;border-radius:14px;padding:10px 14px;margin:10px 0}
 .mct{font-size:13px;font-weight:700;color:#8a6a2c;margin-bottom:4px}
-.mcl{padding:6px 0;border-top:1px dashed #ecd9ae}.mcl:first-of-type{border-top:0}
+.mcl{padding:2px 0;border-top:1px dashed #ecd9ae;line-height:1.32}.mcl:first-of-type{border-top:0}
 .mcl b{font-size:18px;color:#1f5650}
 .scrollhint{display:inline-block;background:#1d3c40;color:#fff;border-radius:99px;padding:4px 14px;font-size:14px;margin:6px 0;animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(4px)}}
@@ -253,7 +254,7 @@ button.mini{padding:4px 10px;font-size:13px}
 .whos{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
 .whos i{font-style:normal;background:#dceee6;color:#1f5650;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:700}
 .whos .sec{margin-left:auto}.whos .okm{color:#3c9a5a;font-weight:700}
-.callout{background:#a0613f;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;margin:6px 0}
+.callout{background:#a0613f;color:#fff;border-radius:10px;padding:6px 10px;font-weight:700;margin:4px 0;line-height:1.32}
 .howto{background:#eef5f2;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
 .howto ol{margin:6px 0 0 18px;padding:0}
 .whochose{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:14px}
@@ -302,12 +303,21 @@ body.lang-zh button.opt.active .sub,body.lang-ja button.opt.active .sub,body.lan
 button.primary:hover{background:#ffb3cc}
 button.guess{background:#f3e8ff;color:#4c1d95;border:2px solid #4c1d95;font-weight:700}
 button.guess:hover{background:#eadcff}
-.helpask{background:#fff6d6;border-radius:14px;padding:8px 12px 12px;margin:12px 0}
-.helpask h3{color:#8a6400;margin:8px 0}
-.helpask button{background:#fff1b8;color:#6b4e00;border:2px solid #e6c34d;text-align:left}
-.helpask button b{display:block;color:#6b4e00;font-size:16px}
-.helpask button small{display:block;color:#8a6a12}
+.helpask{position:fixed;z-index:35;right:10px;bottom:10px;width:min(168px,44vw);max-height:46vh;overflow:auto;margin:0;background:#fff6d6;border-radius:14px;padding:6px;box-shadow:0 8px 24px #314d4628}
+.helpask h3{color:#8a6400;margin:0 0 4px;font-size:13px;line-height:1.25}
+.helpask .grid{display:flex;flex-direction:column;gap:4px}
+.helpask button{background:#fff1b8;color:#6b4e00;border:2px solid #e6c34d;text-align:left;padding:5px 7px;margin:0}
+.helpask button b{display:block;color:#6b4e00;font-size:13px;line-height:1.25}
+.helpask button small{display:block;color:#8a6a12;font-size:12px;line-height:1.2}
 .helpask button.active{background:#ffe58a;border-color:#c9a227;box-shadow:none}
+.dock{position:fixed;z-index:36;top:76px;right:10px;width:min(168px,44vw);background:#fffdf8;border:2px solid #f3a0bb;color:#9d1248;border-radius:14px;padding:8px;box-shadow:0 8px 24px #314d4628}
+.dock p{margin:0 0 8px;font-size:13px;line-height:1.3;font-weight:700}
+.dock button,.dock .ok{width:100%}
+.pane .dock,.pvbox .dock{position:absolute;top:42px;right:6px;width:44%}
+.pane .helpask,.pvbox .helpask{position:absolute;top:auto;bottom:8px;right:6px;width:44%;max-height:48%}
+body:not(.test) .panel:has(.dock),body:not(.test) .panel:has(.helpask){padding-right:min(188px,48vw)}
+.pane .inner:has(.dock),.pane .inner:has(.helpask),.pvbox:has(.dock),.pvbox:has(.helpask){padding-right:46%}
+.panel:has(.dock) .helpask{max-height:32vh}
 .topic.done{opacity:.55}
 .look,.decide,.popup{background:transparent;border:0}
 .popup{background:#fff}
@@ -323,7 +333,7 @@ button.leave:hover,button.pop-x:hover{background:#ffe58a}
 </style>
 </head>
 <body>
-<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 82</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
+<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 83</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
 <main id="app"></main>
 <script>
 /* ===== 設定 =====
@@ -345,7 +355,7 @@ const FIREBASE_CONFIG = {
 };
 */
 const BASE = 'youmewhy';
-const VERSION = 82;
+const VERSION = 83;
 const TEST_CHOSEN = (new URLSearchParams(location.search).get('r')||'').toLowerCase().startsWith('t');   // 測試房間：先選房間才進入
 const TEACHER_PW_HASH = 'c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45';   // 教師總覽密碼的 SHA-256（不直接寫出密碼）   // 每次修改 +1
 
@@ -774,6 +784,12 @@ function confirmNamePanel(s){
  <form data-confirm-names>${rows}<button type="submit" class="primary">${T('確認名字，準備選題','名前を確認して話題選びへ','Confirm names and choose a topic')}</button></form></div>`;
 }
 
+let screenMark='';
+function viewMark(){
+ if(role==='home'||role==='teacher'||(role==='test'&&!TEST_CHOSEN))return role+'|'+location.search;
+ const s=S();
+ return [role,room,s.live?1:0,s.round,s.q,s.p,s.ao,s.aqi,s.asker].join('|');
+}
 function render(){
  if(!loaded)return;
  if(inPersona){pendingRender=true;return}
@@ -789,9 +805,13 @@ function render(){
  document.body.classList.toggle('test',role==='test');
  document.body.classList.toggle('embed',EMBED);
  document.body.classList.toggle('teach',role==='teacher');
- const sc={};app.querySelectorAll('[data-scroll]').forEach(e=>sc[e.dataset.scroll]=e.scrollTop);
+ const mark=viewMark(),stepped=mark!==screenMark;
+ screenMark=mark;
+ const sc={};
+ if(!stepped)app.querySelectorAll('[data-scroll]').forEach(e=>sc[e.dataset.scroll]=e.scrollTop);
  app.innerHTML=h;
- app.querySelectorAll('[data-scroll]').forEach(e=>{if(sc[e.dataset.scroll])e.scrollTop=sc[e.dataset.scroll]});
+ app.querySelectorAll('[data-scroll]').forEach(e=>{e.scrollTop=stepped?0:(sc[e.dataset.scroll]||0)});
+ if(stepped)window.scrollTo(0,0);
 }
 
 /* --- 首頁 --- */
@@ -1475,25 +1495,23 @@ const label=(s,i)=>i<0||i==null?'—':opt(s.q,i).en;
 const status=(s,obj)=>present(s).map(i=>`${tw(i)} ${obj['s'+i]!=null?'<span class="ok">✓</span>':online(s,i)?'…':'<span class="muted">(off)</span>'}`).join('　');
 const stillChoosing=s=>present(s).filter(i=>s.pk['s'+i]==null);
 const stillGuessing=s=>present(s).filter(i=>s.gs['s'+i]==null);
+function answerDock(note,locked,pending,empty,act){
+ const control=locked?`<p class="ok">${T('✓ 已按確認','✓ 確認しました','✓ Confirmed')}</p>`:
+  B(pending?T('確認中…','確認中…','Confirming…'):T('確認答案','確認する','Confirm'),act,'','primary',pending||empty);
+ return `<aside class="dock"><p>${note}</p>${control}</aside>`;
+}
 function answerForm(s,guess=false){
+ const note=T('可以選一個以上。再點一次可以取消。選好一定要按確認。','一つでも複数でも選べる。もう一度タップで取り消せる。選んだら必ず確認。','You can choose more than one. Tap again to undo. You must press Confirm.');
  if(guess){
   const locked=s.gs['s'+me]!=null;
   const pending=pendingAnswers.has(answerKey(s,me));
   const selection=locked?guessPicks(s,me):choiceDraft(s);
-  return `<div class="callout">${T('選好之後，請按下面的「確認答案」。都按了確認，主持人才會揭曉。','選んだら下の「確認」を押してね。全員が押すと、答え合わせが始まります。','After you choose, press Confirm. The host reveals the answer only after every person confirms.')}</div>
-  <p>${T('可以選一個或多個。再點一次可以取消。','一つでも複数でも選べる。もう一度タップで取り消せる。','You can choose more than one. Tap again to undo.')}</p>
-  ${optGrid(s,'pick',selection,false,undefined,locked||pending)}
-  <div class="bar" style="margin-top:12px">${locked?`<p class="ok">${T('✓ 已按確認','✓ 確認しました','✓ Confirmed')}</p>`:
-  B(pending?T('確認中…','確認中…','Confirming…'):T('確認答案','確認する','Confirm'),'submitAnswer','','primary',pending||!selection.length)}</div>`;
+  return `${optGrid(s,'pick',selection,false,undefined,locked||pending)}${answerDock(note,locked,pending,!selection.length,'submitAnswer')}`;
  }
  const confirmed=picks(s,me).length>0;
  const selection=confirmed?picks(s,me):choiceDraft(s);
  const pending=pendingAnswers.has(answerKey(s,me));
- return `<div class="callout">${T('選好之後，請按下面的「確認答案」。都按了確認，主持人才看得到「大家都選好了」。','選んだら下の「確認」を押してね。全員が押すと、司会に「みんな選んだ」が出る。','After you choose, press Confirm. The host sees “Everyone chose” only after every person confirms.')}</div>
- <p>${T('可以選一個或多個。再點一次可以取消。','一つでも複数でも選べる。もう一度タップで取り消せる。','You can choose more than one. Tap again to undo.')}</p>
- ${optGrid(s,'pick',selection,false,undefined,confirmed||pending)}
- <div class="bar" style="margin-top:12px">${confirmed?`<p class="ok">${T('✓ 已按確認','✓ 確認しました','✓ Confirmed')}</p>`:
- B(pending?T('確認中…','確認中…','Confirming…'):T('確認答案','確認する','Confirm'),'submitAnswer','','primary',pending||!selection.length)}</div>`;
+ return `${optGrid(s,'pick',selection,false,undefined,confirmed||pending)}${answerDock(note,confirmed,pending,!selection.length,'submitAnswer')}`;
 }
 function speakName(i,r=room){
  if(i<0||i==null)return '';
@@ -2515,9 +2533,8 @@ function p1(s,q,host){
   const ready=locked&&present(s).length&&!waiting.length;
   return `${MC([['Please choose your answer on your screen. You can choose more than one, then press Confirm.','請在螢幕上選你的答案。可以選一個或多個，再按確認。','画面で自分の答えを選んでね。一つでも複数でも選べる。選んだら確認を押して。'],['There is no right or wrong answer.','沒有對錯喔。','正解はないよ。']])}
   <p class="muted">${T('你的答案只要在這裡選一次（台灣同學看不到）。等一下他們會猜你的答案。','あなたの答えはここで一回選ぶだけ（台湾の人には見えません）。あとでみんなが予想します。','Choose your answer here once (they can’t see it). Later they will guess it.')}</p>
-  <div class="callout">${T('可以選一個或多個。再點一次可以取消。選好之後，按「確認答案」。','一つでも複数でも選べる。もう一度タップで取り消せる。選んだら「確認」を押してね。','You can choose more than one. Tap again to undo. Then press Confirm.')}</div>
   ${optGrid(s,'hpick',selection,true,undefined,locked)}
-  <div class="bar" style="margin-top:12px">${locked?`<p class="ok">${T('✓ 已按確認','✓ 確認しました','✓ Confirmed')}</p>`:B(T('確認答案','確認する','Confirm'),'hconfirm','','primary',!selection.length)}</div>
+  ${answerDock(T('可以選一個以上。再點一次可以取消。選好一定要按確認。','一つでも複数でも選べる。もう一度タップで取り消せる。選んだら必ず確認。','You can choose more than one. Tap again to undo. You must press Confirm.'),locked,false,!selection.length,'hconfirm')}
   <h3>${T('作答狀況','回答状況','Answer status')}</h3><p>${status(s,s.pk)}</p>
   ${waiting.length?`<div class="notyet"><b>${T('還沒按確認','まだ確認していない人','Not confirmed yet')}</b> ${waiting.map(i=>tw(i)).join('、')}<small>${T('每個人都按了「確認答案」之後，「大家都選好了」才會出現。','全員が「確認」を押すと「みんな選んだ」が出ます。','“Everyone chose” appears after every person presses Confirm.')}</small></div>`:!locked?`<div class="notyet"><b>${T('請先選你的答案，再按確認','先に自分の答えを選んで確認して','Choose your answers, then press Confirm')}</b></div>`:''}
   ${ready?B(T('大家都選好了 → 看看他們的答案 ▶','みんな選んだ → 答えを見る ▶','Everyone chose → See their answers ▶'),'next','','primary'):''}`;
