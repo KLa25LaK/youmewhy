@@ -132,6 +132,33 @@ body.embed main{padding:8px}
 .ver{position:absolute;top:0;right:0;font:700 11px/1 "Nunito",sans-serif;letter-spacing:.08em;color:#8a7a5c;border:1px solid #d9cdb4;border-radius:99px;padding:4px 9px;background:#fffdf8}
 header h1 .ver.hv{position:static;vertical-align:middle;margin-left:8px;background:transparent;color:#d6e5e1;border-color:#5f8a87}
 body.home .seal{top:30px}
+body.home{background:
+ radial-gradient(460px 240px at 0% 0%, #d4f1fc 0%, transparent 70%),
+ radial-gradient(420px 260px at 100% 0%, #ffd4e2 0%, transparent 68%),
+ radial-gradient(380px 200px at 78% 100%, #fff3c4 0%, transparent 70%),
+ #f6f1e6}
+body.home .method{border:0;gap:10px;padding-top:0}
+body.home .method .step{border-radius:16px;padding:8px 12px 10px}
+body.home .method .s1{background:#d4f1fc}
+body.home .method .s2{background:#ffd4e2}
+body.home .method .s3{background:#fff3c4}
+body.home .method .s4{background:#e7f6d8}
+body.home .method b{color:#1d3c40}
+body.home .rooms{gap:8px;border:0;background:transparent;overflow:visible}
+body.home .rooms button{border:2px solid transparent;border-radius:16px}
+body.home .rooms button:nth-child(6n+1){background:#d4f1fc}
+body.home .rooms button:nth-child(6n+2){background:#ffd4e2}
+body.home .rooms button:nth-child(6n+3){background:#fff3c4}
+body.home .rooms button:nth-child(6n+4){background:#e7f6d8}
+body.home .rooms button:nth-child(6n+5){background:#ffe8cc}
+body.home .rooms button:nth-child(6n+6){background:#f3e8ff}
+body.home .rooms button:hover{transform:translateY(-2px)}
+body.home .rooms button.sel{background:#1d3c40;color:#f5efe3;transform:translateY(-2px);box-shadow:0 5px 0 #143033}
+body.home .roles button[data-a="host"]{background:#fff1e4;border-color:#f0c2a0}
+body.home .roles button[data-a="tw"]{background:#ffe4ee;border-color:#f3a0bb}
+body.home .roles button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 8px 18px #314d4618}
+body.home .hero h1 em{display:inline-block;transform:rotate(-8deg)}
+@media(max-width:700px){body.home .rooms button:nth-child(-n+3){border-bottom:0}}
 .countline{font-size:18px;margin:10px 0 6px}.countline b{font-size:26px;color:#a0613f}
 .topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:12px 0}
 .topic{border:1px solid #d9d3c4;border-radius:14px;background:#fff;display:flex;flex-direction:column;overflow:hidden}
@@ -357,7 +384,7 @@ button.leave:hover,button.pop-x:hover{background:#ffe58a}
 </style>
 </head>
 <body>
-<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 104</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
+<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 105</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
 <main id="app"></main>
 <script>
 /* ===== 設定 =====
@@ -379,7 +406,7 @@ const FIREBASE_CONFIG = {
 };
 */
 const BASE = 'youmewhy';
-const VERSION = 104;
+const VERSION = 105;
 const TEST_CHOSEN = (new URLSearchParams(location.search).get('r')||'').toLowerCase().startsWith('t');   // 測試房間：先選房間才進入
 const TEACHER_PW_HASH = 'c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45';   // 教師總覽密碼的 SHA-256（不直接寫出密碼）   // 每次修改 +1
 
@@ -860,10 +887,10 @@ function home(){
   <div class="seal">問而後知・聞而後言</div>
  </section>
  <div class="method">
-  <div><b>i.</b><span>Choose</span><small>選ぶ · 選擇</small></div>
-  <div><b>ii.</b><span>Guess</span><small>予想 · 猜測</small></div>
-  <div><b>iii.</b><span>Listen</span><small>聞く · 傾聽</small></div>
-  <div><b>iv.</b><span>Talk</span><small>話す · 對話</small></div>
+  <div class="step s1"><b>i.</b><span>Choose</span><small>選ぶ · 選擇</small></div>
+  <div class="step s2"><b>ii.</b><span>Guess</span><small>予想 · 猜測</small></div>
+  <div class="step s3"><b>iii.</b><span>Listen</span><small>聞く · 傾聽</small></div>
+  <div class="step s4"><b>iv.</b><span>Talk</span><small>話す · 對話</small></div>
  </div>
  <div><div class="sec"><span class="no">01</span><h2>Choose your room</h2>
    <span class="seg">${B('Rooms','hsSet','r',hsSet==='r'?'on':'')}${B('Backup','hsSet','b',hsSet==='b'?'on':'')}</span></div>
