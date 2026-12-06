@@ -303,21 +303,25 @@ body.lang-zh button.opt.active .sub,body.lang-ja button.opt.active .sub,body.lan
 button.primary:hover{background:#ffb3cc}
 button.guess{background:#f3e8ff;color:#4c1d95;border:2px solid #4c1d95;font-weight:700}
 button.guess:hover{background:#eadcff}
-.helpask{position:fixed;z-index:35;right:10px;bottom:10px;width:min(168px,44vw);max-height:46vh;overflow:auto;margin:0;background:#fff6d6;border-radius:14px;padding:6px;box-shadow:0 8px 24px #314d4628}
-.helpask h3{color:#8a6400;margin:0 0 4px;font-size:13px;line-height:1.25}
-.helpask .grid{display:flex;flex-direction:column;gap:4px}
+.helpask{position:relative;z-index:28;width:max-content;max-width:100%;margin:0 0 6px auto;background:#fff6d6;border:2px solid #e6c34d;border-radius:12px;box-shadow:0 6px 16px #314d4622}
+.helpask summary{cursor:pointer;list-style:none;padding:5px 10px;font-size:13px;font-weight:700;color:#8a6400;line-height:1.25}
+.helpask summary::-webkit-details-marker{display:none}
+.helpask .grid{position:absolute;right:0;top:calc(100% + 4px);z-index:29;display:flex;flex-direction:column;gap:4px;width:min(230px,78vw);background:#fff6d6;border:2px solid #e6c34d;border-radius:12px;padding:6px;box-shadow:0 8px 20px #314d4630}
 .helpask button{background:#fff1b8;color:#6b4e00;border:2px solid #e6c34d;text-align:left;padding:5px 7px;margin:0}
 .helpask button b{display:block;color:#6b4e00;font-size:13px;line-height:1.25}
 .helpask button small{display:block;color:#8a6a12;font-size:12px;line-height:1.2}
 .helpask button.active{background:#ffe58a;border-color:#c9a227;box-shadow:none}
-.dock{position:fixed;z-index:36;top:76px;right:10px;width:min(168px,44vw);background:#fffdf8;border:2px solid #f3a0bb;color:#9d1248;border-radius:14px;padding:8px;box-shadow:0 8px 24px #314d4628}
-.dock p{margin:0 0 8px;font-size:13px;line-height:1.3;font-weight:700}
-.dock button,.dock .ok{width:100%}
-.pane .dock,.pvbox .dock{position:absolute;top:42px;right:6px;width:44%}
-.pane .helpask,.pvbox .helpask{position:absolute;top:auto;bottom:8px;right:6px;width:44%;max-height:48%}
-body:not(.test) .panel:has(.dock),body:not(.test) .panel:has(.helpask){padding-right:min(188px,48vw)}
-.pane .inner:has(.dock),.pane .inner:has(.helpask),.pvbox:has(.dock),.pvbox:has(.helpask){padding-right:46%}
-.panel:has(.dock) .helpask{max-height:32vh}
+.dock{position:sticky;bottom:8px;z-index:30;display:flex;align-items:center;gap:8px;margin:8px 0 0;background:#e7f6d8;border:2px solid #2f7a32;color:#145214;border-radius:14px;padding:8px 10px;box-shadow:0 8px 22px #314d4630}
+.dock p{margin:0;flex:1;font-size:13px;line-height:1.3;font-weight:700;color:#145214}
+.dock button,.dock .ok{width:auto;flex:none;white-space:nowrap;background:#c6ebad;color:#145214;border:2px solid #1b5e20}
+.dock button:hover{background:#b4e396}
+.stepbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:none;padding:8px 8px 6px;background:#f7f3ec;border-top:1px solid #e4e3d9}
+.stepbar button{flex:1 1 140px}
+.pane .inner:has(.stepbar),.pvbox:has(.stepbar){display:flex;flex-direction:column;overflow:hidden}
+.pane .inner:has(.stepbar)>.v-host,.pvbox:has(.stepbar)>.v-host{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.pane .v-host:has(.stepbar)>.phase-scroll,.pvbox .v-host:has(.stepbar)>.phase-scroll{flex:1;min-height:0;overflow:auto}
+body:not(.test):not(.teach) .v-host:has(>.stepbar){display:flex;flex-direction:column;height:calc(100dvh - 88px)}
+body:not(.test):not(.teach) .v-host:has(>.stepbar)>.phase-scroll{flex:1;min-height:0;overflow:auto}
 .topic.done{opacity:.55}
 .look,.decide,.popup{background:transparent;border:0}
 .popup{background:#fff}
@@ -333,7 +337,7 @@ button.leave:hover,button.pop-x:hover{background:#ffe58a}
 </style>
 </head>
 <body>
-<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 83</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
+<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 87</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
 <main id="app"></main>
 <script>
 /* ===== 設定 =====
@@ -355,7 +359,7 @@ const FIREBASE_CONFIG = {
 };
 */
 const BASE = 'youmewhy';
-const VERSION = 83;
+const VERSION = 87;
 const TEST_CHOSEN = (new URLSearchParams(location.search).get('r')||'').toLowerCase().startsWith('t');   // 測試房間：先選房間才進入
 const TEACHER_PW_HASH = 'c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45';   // 教師總覽密碼的 SHA-256（不直接寫出密碼）   // 每次修改 +1
 
@@ -734,7 +738,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  const pane=role==='test'&&b.closest('[data-pane]');
  if(pane)withPersona(personas[+pane.dataset.pane],()=>ACT[b.dataset.act](b.dataset.a));
  else ACT[b.dataset.act](b.dataset.a)});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k){d.open?openDetails.add(d.dataset.k):openDetails.delete(d.dataset.k)}},true);
+const helpOpen=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.k){d.open?openDetails.add(d.dataset.k):openDetails.delete(d.dataset.k)}if(d.dataset&&d.dataset.help){d.open?helpOpen.add(d.dataset.help):helpOpen.delete(d.dataset.help)}},true);
 
 /* ===== 畫面 ===== */
 const app=document.getElementById('app');
@@ -809,8 +814,10 @@ function render(){
  screenMark=mark;
  const sc={};
  if(!stepped)app.querySelectorAll('[data-scroll]').forEach(e=>sc[e.dataset.scroll]=e.scrollTop);
+ const phaseScrolls=stepped?[]:[...app.querySelectorAll('.phase-scroll')].map(e=>e.scrollTop);
  app.innerHTML=h;
  app.querySelectorAll('[data-scroll]').forEach(e=>{e.scrollTop=stepped?0:(sc[e.dataset.scroll]||0)});
+ app.querySelectorAll('.phase-scroll').forEach((e,i)=>{e.scrollTop=stepped?0:(phaseScrolls[i]||0)});
  if(stepped)window.scrollTo(0,0);
 }
 
@@ -861,11 +868,18 @@ function initTest(){
  if(!FIREBASE_CONFIG)setInterval(()=>{rooms=fresh();let ch=false;personas.forEach(p=>{const x=p.role==='tw'&&p.me>=0&&rooms[room]?.seats?.['s'+p.me];if(x&&x.d===p.dev){x.t=Date.now();x.on=true;ch=true}});if(ch)saveLocal()},8000);
 }
 function claimP(p){
- const name=p.joinName||enteredName(p.dev);if(p.claiming||!name)return;p.claiming=true;
- if(db){db.ref(`${BASE}/rooms/${room}/seats`).transaction(cur=>pickSeat(cur,p.dev,name)).then(res=>{p.me=seatOf(res.snapshot.val(),p.dev);p.claiming=false;render()});return}
- rooms=fresh();const seats=pickSeat(JSON.parse(JSON.stringify(rooms[room]?.seats||{})),p.dev,name);p.me=seatOf(seats,p.dev);
+ const name=p.joinName||enteredName(p.dev);if(p.claiming||!name)return;
+ p.joinName=name;p.claiming=true;p.claimSettled=false;
+ const finish=seat=>{
+  if(p.claimSettled)return;p.claimSettled=true;clearTimeout(p.claimTimer);p.claiming=false;
+  if(seat>=0){p.me=seat;p.claimedAt=Date.now()}else p.claimWait=Date.now()+1500;
+  if(db)render();
+ };
+ p.claimTimer=setTimeout(()=>finish(-1),8000);
+ if(db){db.ref(`${BASE}/rooms/${room}/seats`).transaction(cur=>pickSeat(cur,p.dev,name)).then(res=>finish(seatOf(res.snapshot.val(),p.dev))).catch(()=>finish(-1));return}
+ clearTimeout(p.claimTimer);p.claimSettled=true;p.claiming=false;
+ rooms=fresh();const seats=pickSeat(JSON.parse(JSON.stringify(rooms[room]?.seats||{})),p.dev,name);p.me=seatOf(seats,p.dev);p.claimedAt=Date.now();
  setPath(rooms,`${room}/seats/s${p.me}`,seats['s'+p.me]);try{localStorage.setItem(KEY,JSON.stringify(rooms))}catch(e){}
- p.claiming=false;
 }
 let autoSim=true;   // 測試房間：TW2 以後的裝置自動作答，只要操作主持人和 TW1 就能一路測試
 ACT.sim=()=>{autoSim=!autoSim;render()};
@@ -882,9 +896,9 @@ ACT.rmPane=()=>{const p=personas.at(-1);if(!p||p.role!=='tw')return;personas.pop
  if(p.me>=0&&rooms[room]?.seats?.['s'+p.me]?.d===p.dev)upd({[`seats/s${p.me}/on`]:false});else render()};
 function testView(){
  // 每台台灣裝置確認自己還有座位；被刪除或房間被重置時自動重新取號
- personas.forEach(p=>{if(p.role!=='tw'||p.claiming)return;const x=rooms[room]?.seats?.['s'+p.me];
-  if(p.me>=0&&(!x||x.d!==p.dev)){p.me=-1;p.lc=null;p.joinName='';forgetName(p.dev)}
-  else if(p.me<0&&p.joinName)claimP(p)});
+ personas.forEach(p=>{if(p.role!=='tw'||p.claiming||(p.claimWait&&Date.now()<p.claimWait))return;const x=rooms[room]?.seats?.['s'+p.me];
+  if(p.me>=0&&(!x||x.d!==p.dev)){if(!x&&p.claimedAt&&Date.now()-p.claimedAt<5000)return;p.me=-1;p.lc=null;p.joinName='';forgetName(p.dev);return}
+  if(p.me<0){const name=p.joinName||enteredName(p.dev);if(name){p.joinName=name;claimP(p)}}});
  const panes=personas.map((p,i)=>{const nm=p.role==='host'?p.label:`🇹🇼 ${p.label}${p.me>=0?' → '+tw(p.me):''}`;
    return `<div class="pane ${p.role}" data-pane="${i}"><div class="pl">${nm}</div><div class="inner" data-scroll="p${i}">${withPersona(p,roomView)}</div></div>`}).join('');
  const cols=Math.min(personas.length,4);setTimeout(simulate,0);
@@ -1448,7 +1462,7 @@ function roomInner(){
  if(s.q<0)return h+topicPick(s,host)+'</section>';
  const q=Q[s.q];
  h+=`<div class="tag">Topic ${s.q+1}</div><h2 class="E">${esc(q.en)}</h2><p class="muted qsub">${T(esc(q.zh),esc(q.ja))}</p></section>`;
- h+=`<section class="panel">${host?hostHelpBox():''}${[null,p1,pAsk,pAsk,p2,p3,pTq][s.p]?.(s,q,host)??''}${helpPopup(s,host)}</section>`;
+ h+=`<section class="panel">${host?hostHelpBox():''}${[null,p1,pAsk,pAsk,p2,p3,pTq][s.p]?.(s,q,host)??''}</section>${helpPopup(s,host)}`;
  if(host)h+=`<div class="bar endbar">${B(T('← 上一步','← 前へ','← Back'),'back','','leave',s.p<=1)}${B(T('⏹ 隨時可以結束這題，選下一題','⏹ いつでもこの話題を終えて次へ','⏹ End this topic anytime'),'finish','','leave',false,'再按一次確認結束 / もう一度押して終了')}<small class="muted">${T('台灣同學不會知道你跳過了哪些部分。','どこを飛ばしたかは台湾のみんなには分かりません。','The Taiwanese students won’t know what you skipped.')}</small></div>`;
  return h;
 }
@@ -2566,8 +2580,8 @@ function p3(s,q,host){
    <b>${T('可以這樣說','こう言える','You can say')}</b>${chips([['I chose this because ___ .','我選這個，是因為 ___。','これを選んだのは、___からです。'],['For example, ___ .','例如，___。','たとえば、___。'],['In Japan, ___ .','在日本，___。','日本では、___。']],'blank')}
    <h3>${T('② 說完可以問問大家','② 話したあと、みんなに聞いてみよう','② After sharing, ask them')}</h3>${chips(['What do you think?','Is it the same in Taiwan?','Do you have a story like this?'],'blank')}
    <h3>${T('台灣同學的訊號（有人聽不懂時會出現）','台湾のみんなからのサイン（わからない時に出ます）','Signals (appear when someone doesn’t understand)')}</h3>${helpPanel(s)}
-   <div class="decide"><div>${SAY('Thank you for listening! Do you have any questions for me?','說完就說這句','話し終わったらこう言おう','When you are done, say this',['謝謝大家聽我說！你們有問題想問我嗎？','聞いてくれてありがとう！私に質問はありますか？'])}</div><div class="bar">${B(T('讓他們問我 3 題 ▶','3問、質問してもらう ▶','Let them ask me 3 questions ▶'),'next','','primary')}${B(T('直接結束這題','この話題を終える','End this topic'),'finish','','leave')}</div></div>`;
-  return h;
+   <div class="decide"><div>${SAY('Thank you for listening! Do you have any questions for me?','說完就說這句','話し終わったらこう言おう','When you are done, say this',['謝謝大家聽我說！你們有問題想問我嗎？','聞いてくれてありがとう！私に質問はありますか？'])}</div></div>`;
+  return `<div class="phase-scroll">${h}</div><div class="stepbar">${B(T('讓他們問我 3 題 ▶','3問、質問してもらう ▶','Let them ask me 3 questions ▶'),'next','','primary')}${B(T('直接結束這題','この話題を終える','End this topic'),'finish','','leave')}</div>`;
  }
  const g=guessPicks(s,me);
  const names=ids=>ids.map(i=>T(esc(opt(s.q,i).zh),esc(opt(s.q,i).ja),esc(opt(s.q,i).en))).join('、');
@@ -2578,10 +2592,14 @@ function p3(s,q,host){
  h+=`<h3>${T('👂 聽日本同學說','👂 日本の生徒の話を聞こう','👂 Listen to the Japanese student')}</h3>${chips(['Really?','That’s interesting!','In Taiwan, ___ .','I see.'],'blank')}${checkBtns()}`;
  return h;
 }
+function helpMenu(kind,buttons){
+ const key=esc((activePersona?.dev||role+'|'+me+'|'+room)+'|'+kind);
+ return `<details class="helpask" data-help="${key}"${helpOpen.has(key)?' open':''}><summary>${T('聽不懂請點這裡','わからないときはここを押して','Don’t understand? Tap here')}</summary><div class="grid">${buttons}</div></details>`;
+}
 function hostHelpBox(){
  const on=S().help.host;
  const buttons=['again','slow','mean'].map(k=>{const v=SIG[k];return `<button type="button" class="${on===k?'active':''}" data-act="hsig" data-a="${k}"><b>${esc(v.en)}</b><small>${T(v.zh,v.ja)}</small></button>`}).join('');
- return `<div class="helpask"><h3>${T('如果你聽不懂，可以請他們說這些','わからないときは、相手にこう頼もう','If you don’t understand, ask them to say one of these')}</h3><div class="grid">${buttons}</div></div>`;
+ return helpMenu('host',buttons);
 }
 function incomingHelp(s,host){
  if(host)return Object.entries(s.help).filter(([k,v])=>/^s\d+$/.test(k)&&SIG[v]).sort((a,b)=>a[0].localeCompare(b[0]));
@@ -2610,7 +2628,7 @@ function helpPanel(s){
 function checkBtns(){
  const on=S().help['s'+me];
  const buttons=Object.entries(SIG).map(([k,v])=>`<button type="button" class="${on===k?'active':''}" data-act="sig" data-a="${k}"><b>${esc(v.en)}</b><small>${T(v.zh,v.ja)}</small></button>`).join('');
- return `<div class="helpask"><h3>${T('如果你聽不懂的話，可以說下面這些','わからないときは、下の文を言ってみよう','If you don’t understand, you can say one of these')}</h3><div class="grid">${buttons}</div></div>`;
+ return helpMenu('tw',buttons);
 }
 /* 4 聽懂了嗎 */
 function p4(s,q,host){
