@@ -423,7 +423,7 @@ button.leave:hover,button.pop-x:hover{background:#ffe58a}
 </style>
 </head>
 <body>
-<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 110</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
+<header><button class="homebtn" data-act="goHome" data-a="" data-cf="再按一次回主畫面 · もう一度押す">⌂ 主畫面 · Home</button><h1>You, Me &amp; Why <span class="ver hv">version 111</span></h1><small>日本 宮城縣 岩ヶ崎高等學校 × 台灣 基隆 中山高中　｜　Choose · Guess · Listen · Talk</small></header>
 <main id="app"></main>
 <script>
 /* ===== 設定 =====
@@ -445,7 +445,7 @@ const FIREBASE_CONFIG = {
 };
 */
 const BASE = 'youmewhy';
-const VERSION = 110;
+const VERSION = 111;
 const TEST_CHOSEN = (new URLSearchParams(location.search).get('r')||'').toLowerCase().startsWith('t');   // 測試房間：先選房間才進入
 const TEACHER_PW_HASH = 'c9658fcd6f3f7116860f0b3f0dff0015333b8a28607eb6361ee34689e3be3c45';   // 教師總覽密碼的 SHA-256（不直接寫出密碼）   // 每次修改 +1
 
@@ -853,7 +853,7 @@ document.addEventListener('submit',e=>{
   for(const i of present(s)){
    const key=nameKey(s.seats['s'+i].d);
    const field=form.elements.namedItem('pronunciation'+i);
-   if(field){const name=cleanName(field.value);calledNames.set(key,name);nameDrafts.delete(field.dataset.nameDraft)}
+   if(field){const name=String(field.value??'').trim();calledNames.set(key,name);nameDrafts.delete(field.dataset.nameDraft)}
   }
   confirmedNames.set(room,rosterKey(s));
   render();
@@ -870,7 +870,7 @@ function confirmNamePanel(s){
  const rows=present(s).map(i=>{
   const key=nameKey(s.seats['s'+i].d),draft='host:'+key;
   return `<div class="bar"><strong>${esc(studentName(i))}</strong><label>${T('主持人叫法','呼びやすい名前','Name you’ll say')}
-  <input name="pronunciation${i}" data-name-draft="${esc(draft)}" maxlength="40" value="${esc(nameDrafts.get(draft)??calledNames.get(key)??'')}" placeholder="${esc(studentName(i))}" autocomplete="off"></label></div>`;
+  <input name="pronunciation${i}" data-name-draft="${esc(draft)}" value="${esc(nameDrafts.get(draft)??calledNames.get(key)??'')}" placeholder="${esc(studentName(i))}" autocomplete="off"></label></div>`;
  }).join('');
  return `<div class="say"><h3>${T('先確認大家的名字','みんなの名前を確認','Check everyone’s names')}</h3>
  <p>${T('先請大家唸一下名字。你可以填假名或自己好念的寫法，留白就用同學原本填的名字。','まず一人ずつ名前の読み方を聞こう。呼びやすいようにカナなどで書いてもOK。空欄なら本人が入力した名前を使います。','Ask each person how to say their name. Add a spelling that helps you say it, or leave it blank to use their original name.')}</p>
